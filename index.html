@@ -1,40 +1,53 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Counters OW</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <h1>¿Contra quién juegan?</h1>
-  <div class="panel">
-    <div class="paso">
-      <h2>1. ¿Cómo juegas?</h2>
-      <button data-rol="">En equipo</button>
-      <span>Solo como:</span>
-      <button data-rol="Tank">Tank</button>
-      <button data-rol="Damage">DPS</button>
-      <button data-rol="Support">Support</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Counters OW</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>¿Contra quién juegan?</h1>
+    <div class="panel">
+      <div class="paso">
+        <h2>1. ¿Cómo juegas?</h2>
+        <button data-rol="">En equipo</button>
+        <span>Solo como:</span>
+        <button data-rol="Tank">Tank</button>
+        <button data-rol="Damage">DPS</button>
+        <button data-rol="Support">Support</button>
+      </div>
+      <div class="paso">
+        <h2>2. Marca los héroes</h2>
+        <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
+        <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
+        <button id="limpiar">Limpiar</button>
+        <div id="elegidos"></div>
+        <input
+          id="buscar"
+          type="search"
+          placeholder="Escribe un héroe y presiona Enter"
+          aria-label="Buscar héroe"
+          autocomplete="off"
+        />
+      </div>
     </div>
-    <div class="paso">
-      <h2>2. Marca los héroes</h2>
-      <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
-      <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
-      <button id="limpiar">Limpiar</button>
-      <div id="elegidos"></div>
-      <input id="buscar" type="search" placeholder="Escribe un héroe y presiona Enter" aria-label="Buscar héroe" autocomplete="off">
-    </div>
-  </div>
-  <section id="resultado" aria-live="polite"></section>
-  <section id="heroes"></section>
-  <footer>
-  Hecho por <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener">PQNelfox01</a> 🎮
-  <p>Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni respaldado por Blizzard Entertainment.
-  Overwatch, sus personajes e imágenes son propiedad de Blizzard Entertainment.
-  Counters orientativos, basados en parte en estadísticas de Counterwatch.</p>
-</footer>
-  <script src="counters.js"></script>
-  <script src="app.js"></script>
-</body>
+    <section id="resultado" aria-live="polite"></section>
+    <section id="heroes"></section>
+    <footer>
+      Hecho por
+      <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
+        >PQNelfox01</a
+      >
+      🎮
+      <p>
+        Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni
+        respaldado por Blizzard Entertainment. Overwatch, sus personajes e
+        imágenes son propiedad de Blizzard Entertainment. Counters orientativos,
+        según Esports.gg (15 de diciembre de 2026).
+      </p>
+    </footer>
+    <script src="counters.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>

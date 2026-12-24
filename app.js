@@ -1,55 +1,197 @@
-const enemigos = new Set();
-const equipo = new Set();
-let marcando = enemigos;
-let miRol = ""; // vacío = en equipo
-// "Soldier: 76" -> "soldier-76", "Lúcio" -> "lucio"
-const archivo = h => h.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const MAX_HEROES = 5;
+const CUPOS = { Tank: 1, Damage: 2, Support: 2 };
+
 const zonaHeroes = document.querySelector("#heroes");
 const resultado = document.querySelector("#resultado");
+const elegidos = document.querySelector("#elegidos");
+const buscar = document.querySelector("#buscar");
+const botonesRol = document.querySelectorAll("[data-rol]");
+const botonesModo = document.querySelectorAll("[data-modo]");
 
-for (const [rol, lista] of Object.entries(HEROES)) {
-  zonaHeroes.insertAdjacentHTML("beforeend", `<h2>${rol}</h2><div class="grupo">${
-    lista.map(h => `<button data-heroe="${h}" aria-pressed="false" title="${h}"><img src="img/${archivo(h)}.png" alt="" onerror="this.remove()"><span>${h}</span></button>`).join("")
-  }</div>`);
-}
+const enemigos = new Set();
+const equipo = new Set();
+const listas = { enemigos, equipo };
+let marcando = enemigos;
+let miRol = "";
 
-const rolDe = h => Object.keys(HEROES).find(rol => HEROES[rol].includes(h));
-const countersDe = h => COUNTERS[h] || [];
-// Suma a cuántos enemigos countera y resta cuántos lo counterean
-const puntaje = h =>
-  [...enemigos].filter(e => countersDe(e).includes(h)).length -
-  countersDe(h).filter(c => enemigos.has(c)).length;
-const ordenar = lista => [...lista].sort((a, b) =>
-  puntaje(b) - puntaje(a) || equipo.has(b) - equipo.has(a));
-const conPuntos = h => `${h} (${puntaje(h) > 0 ? "+" : ""}${puntaje(h)})`;
+const normalizar = (texto) =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
 
-// Envuelve cada sección de consejos en un recuadro
+const rolDe = (heroe) =>
+  Object.keys(HEROES).find((rol) => HEROES[rol].includes(heroe));
+
+const countersDe = (heroe) => COUNTERS[heroe] || [];
+
+const amenazasDe = (heroe) =>
+  countersDe(heroe).filter((counter) => enemigos.has(counter));
+
+const puntaje = (heroe) =>
+  [...enemigos].filter((enemigo) => countersDe(enemigo).includes(heroe))
+    .length - amenazasDe(heroe).length;
+
+const ordenar = (heroes) =>
+  [...heroes].sort(
+    (a, b) => puntaje(b) - puntaje(a) || equipo.has(b) - equipo.has(a),
+  );
+
+const conPuntaje = (heroe) =>
+  `${heroe} (${puntaje(heroe) > 0 ? "+" : ""}${puntaje(heroe)})`;
+
+const linea = (titulo, texto) => `<p><b>${titulo}:</b> ${texto}</p>`;
+
 const caja = (titulo, contenido) =>
   `<div class="caja"><h2>${titulo}</h2>${contenido}</div>`;
 
-for (const boton of document.querySelectorAll("[data-rol]")) {
+const botonHeroe = (heroe) => `
+  <button data-heroe="${heroe}" aria-pressed="false" title="${heroe}">
+    <img src="img/${normalizar(heroe)}.png" alt="" onerror="this.remove()">
+    <span>${heroe}</span>
+  </button>`;
+
+function pintarHeroes() {
+  zonaHeroes.innerHTML = Object.entries(HEROES)
+    .map(
+      ([rol, heroes]) =>
+        `<h2>${rol}</h2><div class="grupo">${heroes.map(botonHeroe).join("")}</div>`,
+    )
+    .join("");
+}
+
+function pintarControles() {
+  botonesRol.forEach((boton) => {
+    boton.classList.toggle("activo", boton.dataset.rol === miRol);
+  });
+
+  botonesModo.forEach((boton) => {
+    const lista = listas[boton.dataset.modo];
+    boton.hidden = lista === equipo && miRol !== "";
+    boton.classList.toggle("activo", lista === marcando);
+    boton.querySelector("b").textContent = lista.size;
+  });
+
+  zonaHeroes.querySelectorAll("button").forEach((boton) => {
+    const activo = marcando.has(boton.dataset.heroe);
+    boton.classList.toggle("activo", activo);
+    boton.setAttribute("aria-pressed", activo);
+  });
+}
+
+function pintarElegidos() {
+  const fila = (titulo, grupo) => {
+    const botones = [...listas[grupo]]
+      .map(
+        (heroe) =>
+          `<button data-quitar="${heroe}" data-grupo="${grupo}">${heroe} ✕</button>`,
+      )
+      .join(" ");
+    return `<p>${titulo}: ${botones || "nadie todavía"}</p>`;
+  };
+
+  elegidos.innerHTML =
+    fila("Rivales", "enemigos") + (miRol ? "" : fila("Tu equipo", "equipo"));
+}
+
+function consejosPorEnemigo() {
+  const lineas = [...enemigos].map((enemigo) => {
+    const counters = countersDe(enemigo).filter(
+      (heroe) => !miRol || rolDe(heroe) === miRol,
+    );
+    const vacio = miRol ? "nadie de tu rol" : "sin datos";
+    return linea(enemigo, counters.join(", ") || vacio);
+  });
+  return caja("Contra cada enemigo", lineas.join(""));
+}
+
+function consejosDeEquipo() {
+  if (!equipo.size) return "";
+
+  const lineas = [...equipo].map((propio) => {
+    const amenazas = amenazasDe(propio);
+    const cambios = ordenar(HEROES[rolDe(propio)])
+      .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(propio))
+      .slice(0, 3);
+    const estado = amenazas.length
+      ? `lo counterea ${amenazas.join(", ")}.`
+      : "sin counters al frente.";
+    const sugerencia = cambios.length
+      ? `Opciones: ${cambios.map(conPuntaje).join(", ")}`
+      : "Puede quedarse.";
+    return linea(conPuntaje(propio), `${estado} ${sugerencia}`);
+  });
+  return caja("Tu equipo, uno por uno", lineas.join(""));
+}
+
+function mejoresPicks() {
+  const picks = ordenar(HEROES[miRol]).slice(0, 3).map(conPuntaje);
+  return caja("Tus mejores picks", `<p>${picks.join(", ")}</p>`);
+}
+
+function equipoRecomendado() {
+  const lineas = Object.entries(CUPOS).map(([rol, cupo]) =>
+    linea(rol, ordenar(HEROES[rol]).slice(0, cupo).map(conPuntaje).join(", ")),
+  );
+  return caja("Equipo recomendado", lineas.join(""));
+}
+
+function pintarResultado() {
+  if (!enemigos.size) {
+    resultado.innerHTML = equipo.size
+      ? "<p>Ahora marca al equipo enemigo.</p>"
+      : "";
+    return;
+  }
+
+  resultado.innerHTML =
+    consejosPorEnemigo() +
+    (miRol ? mejoresPicks() : consejosDeEquipo() + equipoRecomendado());
+}
+
+function actualizar() {
+  pintarControles();
+  pintarElegidos();
+  pintarResultado();
+}
+
+function filtrarHeroes() {
+  const texto = normalizar(buscar.value);
+  zonaHeroes.querySelectorAll("button").forEach((boton) => {
+    boton.hidden = !normalizar(boton.dataset.heroe).includes(texto);
+  });
+}
+
+botonesRol.forEach((boton) => {
   boton.addEventListener("click", () => {
     miRol = boton.dataset.rol;
     if (miRol) marcando = enemigos;
     actualizar();
   });
-}
+});
 
-zonaHeroes.addEventListener("click", e => {
-  const heroe = e.target.closest("button")?.dataset.heroe;
+botonesModo.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    marcando = listas[boton.dataset.modo];
+    actualizar();
+  });
+});
+
+zonaHeroes.addEventListener("click", (evento) => {
+  const heroe = evento.target.closest("button")?.dataset.heroe;
   if (!heroe) return;
   if (marcando.has(heroe)) marcando.delete(heroe);
-  else if (marcando.size < 5) marcando.add(heroe);
+  else if (marcando.size < MAX_HEROES) marcando.add(heroe);
   actualizar();
 });
 
-for (const boton of document.querySelectorAll("[data-modo]")) {
-  boton.addEventListener("click", () => {
-    marcando = boton.dataset.modo === "equipo" ? equipo : enemigos;
-    actualizar();
-  });
-}
+elegidos.addEventListener("click", (evento) => {
+  const boton = evento.target.closest("[data-quitar]");
+  if (!boton) return;
+  listas[boton.dataset.grupo].delete(boton.dataset.quitar);
+  actualizar();
+});
 
 document.querySelector("#limpiar").addEventListener("click", () => {
   enemigos.clear();
@@ -57,102 +199,13 @@ document.querySelector("#limpiar").addEventListener("click", () => {
   actualizar();
 });
 
-// Muestra los marcados; al hacer clic en uno, se quita
-const elegidos = document.querySelector("#elegidos");
-const buscar = document.querySelector("#buscar");
-
-function pintarElegidos() {
-  const fila = (titulo, lista, grupo) =>
-    `<p>${titulo}: ${[...lista].map((h) => `<button data-quitar="${h}" data-grupo="${grupo}">${h} ✕</button>`).join(" ") || "nadie todavía"}</p>`;
-  elegidos.innerHTML =
-    fila("Rivales", enemigos, "enemigos") +
-    (miRol ? "" : fila("Tu equipo", equipo, "equipo"));
-}
-
-elegidos.addEventListener("click", (e) => {
-  const boton = e.target.closest("[data-quitar]");
-  if (!boton) return;
-  (boton.dataset.grupo === "equipo" ? equipo : enemigos).delete(boton.dataset.quitar);
-  actualizar();
-});
-
-// Buscador: filtra mientras escribes y con Enter marca el primero
-function filtrar() {
-  const texto = archivo(buscar.value);
-  for (const boton of zonaHeroes.querySelectorAll("button")) {
-    boton.hidden = !archivo(boton.dataset.heroe).includes(texto);
-  }
-}
-buscar.addEventListener("input", filtrar);
-buscar.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || !buscar.value.trim()) return;
+buscar.addEventListener("input", filtrarHeroes);
+buscar.addEventListener("keydown", (evento) => {
+  if (evento.key !== "Enter" || !buscar.value.trim()) return;
   zonaHeroes.querySelector("button:not([hidden])")?.click();
   buscar.value = "";
-  filtrar();
+  filtrarHeroes();
 });
 
-function actualizar() {
-  pintarElegidos();
-  for (const boton of document.querySelectorAll("[data-rol]")) {
-    boton.classList.toggle("activo", boton.dataset.rol === miRol);
-  }
-  document.querySelector('[data-modo="equipo"]').hidden = miRol !== "";
-  for (const boton of document.querySelectorAll("[data-modo]")) {
-    const lista = boton.dataset.modo === "equipo" ? equipo : enemigos;
-    boton.classList.toggle("activo", lista === marcando);
-    boton.querySelector("b").textContent = lista.size;
-  }
-  for (const boton of zonaHeroes.querySelectorAll("button")) {
-    const activo = marcando.has(boton.dataset.heroe);
-    boton.classList.toggle("activo", activo);
-    boton.setAttribute("aria-pressed", activo);
-  }
-  if (!enemigos.size) {
-    resultado.innerHTML = equipo.size ? "<p>Ahora marca al equipo enemigo.</p>" : "";
-    return;
-  }
-
-  // Jugando solo: únicamente héroes de tu rol
-  if (miRol) {
-    let individual = "";
-    for (const enemigo of enemigos) {
-      const lista = countersDe(enemigo).filter((h) => rolDe(h) === miRol);
-      individual += `<p><b>${enemigo}:</b> ${lista.join(", ") || "nadie de tu rol"}</p>`;
-    }
-    const mejores = ordenar(HEROES[miRol]).slice(0, 3);
-    resultado.innerHTML =
-      caja("Contra cada enemigo", individual) +
-      caja("Tus mejores picks", `<p>${mejores.map(conPuntos).join(", ")}</p>`);
-    return;
-  }
-
-  let individual = "";
-  for (const enemigo of enemigos) {
-    individual += `<p><b>${enemigo}:</b> ${countersDe(enemigo).join(", ") || "sin datos"}</p>`;
-  }
-
-  let mios = "";
-  for (const mio of equipo) {
-    const amenazas = countersDe(mio).filter((c) => enemigos.has(c));
-    const cambios = ordenar(HEROES[rolDe(mio)])
-      .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(mio))
-      .slice(0, 3);
-    mios += `<p><b>${conPuntos(mio)}:</b> ${
-      amenazas.length ? `lo counterea ${amenazas.join(", ")}.` : "sin counters al frente."
-    } ${cambios.length ? `Opciones: ${cambios.map(conPuntos).join(", ")}` : "Puede quedarse."}</p>`;
-  }
-
-  let recomendado = "";
-  const cupos = { Tank: 1, Damage: 2, Support: 2 };
-  for (const [rol, cantidad] of Object.entries(cupos)) {
-    const elegidos = ordenar(HEROES[rol]).slice(0, cantidad);
-    recomendado += `<p><b>${rol}:</b> ${elegidos.map(conPuntos).join(", ")}</p>`;
-  }
-
-  resultado.innerHTML =
-    caja("Contra cada enemigo", individual) +
-    (equipo.size ? caja("Tu equipo, uno por uno", mios) : "") +
-    caja("Equipo recomendado", recomendado);
-}
-
+pintarHeroes();
 actualizar();
