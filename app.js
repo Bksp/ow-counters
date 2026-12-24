@@ -29,7 +29,7 @@ const listas = { enemigos, equipo };
 let marcando = enemigos;
 let miRol = "";
 
-// En celular se desliza entre tres páginas: enemigos, estadísticas y equipo
+// En celular se desliza entre tres páginas: equipo, estadísticas y enemigos
 const enCelular = matchMedia("(max-width: 900px)");
 let pagina = "enemigos";
 
@@ -290,7 +290,7 @@ function pintarResultado() {
 
   recomendado.innerHTML = miRol ? mejoresPicks() : equipoRecomendado();
   resultado.innerHTML =
-    consejosPorEnemigo() + (miRol ? "" : consejosDeEquipo());
+    (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
 }
 
 // El CSS ya ajusta todo a la ventana. Esto cubre combinaciones con textos muy largos.
@@ -335,8 +335,10 @@ botonesRol.forEach((boton) => {
   boton.addEventListener("click", () => {
     miRol = boton.dataset.rol;
     if (miRol) marcando = enemigos;
+    // Jugando solo desaparece la página de tu equipo
+    if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
-    leerPagina();
+    if (enCelular.matches) irAPagina(pagina, "instant");
   });
 });
 
@@ -351,9 +353,9 @@ botonesModo.forEach((boton) => {
   });
 });
 
-function irAPagina(nombre) {
+function irAPagina(nombre, behavior = "auto") {
   const destino = paginas.querySelector(`[data-pagina=${nombre}]`);
-  paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft });
+  paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft, behavior });
 }
 
 // La página a la vista decide a qué equipo se marcan los héroes
@@ -372,8 +374,8 @@ verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
 paginas.addEventListener("scroll", leerPagina, { passive: true });
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
-  leerPagina();
   actualizar();
+  if (enCelular.matches) irAPagina(pagina, "instant");
 });
 
 function alternarHeroe(heroe, lista) {
@@ -498,6 +500,8 @@ document.fonts.ready.then(evitarScroll);
 pintarHeroes();
 mostrarVista();
 actualizar();
+// Se empieza por los enemigos: sin ellos no hay estadísticas
+if (enCelular.matches) irAPagina("enemigos", "instant");
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.

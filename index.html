@@ -19,9 +19,9 @@
       </div>
       <div class="segmento" role="group" aria-label="¿A quién marcas?">
         <span>Marcar</span>
-        <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
-        <button id="ver-estadisticas">Estadísticas</button>
         <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
+        <button id="ver-estadisticas">Estadísticas</button>
+        <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
       </div>
       <div class="buscador">
         <input
@@ -47,9 +47,9 @@
     </header>
     <!-- En celular cada .pagina ocupa la pantalla y se pasa deslizando -->
     <main id="paginas">
-      <section class="pagina" data-pagina="enemigos">
-        <div class="alineacion enemigos" data-alineacion="enemigos"></div>
-        <div id="heroes" class="selector" data-selector="enemigos"></div>
+      <section class="pagina" data-pagina="equipo">
+        <div class="alineacion equipo" data-alineacion="equipo"></div>
+        <div class="selector" data-selector="equipo"></div>
       </section>
       <section class="pagina" data-pagina="estadisticas">
         <div class="centro">
@@ -73,9 +73,9 @@
           </p>
         </footer>
       </section>
-      <section class="pagina" data-pagina="equipo">
-        <div class="alineacion equipo" data-alineacion="equipo"></div>
-        <div class="selector" data-selector="equipo"></div>
+      <section class="pagina" data-pagina="enemigos">
+        <div class="alineacion enemigos" data-alineacion="enemigos"></div>
+        <div id="heroes" class="selector" data-selector="enemigos"></div>
       </section>
     </main>
     <script src="counters.js"></script>

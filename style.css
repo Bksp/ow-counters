@@ -292,8 +292,8 @@ footer {
   padding: 0 1.4rem;
   cursor: pointer;
 }
-/* Los rivales van en espejo, de cara a tu equipo */
-.alineacion.enemigos {
+/* Tu equipo va a la izquierda, en espejo y de cara a los rivales */
+.alineacion.equipo {
   --lado: 1;
 }
 .alineacion::before {
@@ -694,7 +694,7 @@ button .hexagono {
   border-radius: 3px;
   transform: skewX(-14deg);
 }
-.alineacion.enemigos h2::before {
+.alineacion.equipo h2::before {
   transform: skewX(14deg);
 }
 .alineacion h2::before,
@@ -1047,7 +1047,7 @@ footer a:hover {
   body:has(#ver-estadisticas.activo) .barra::after {
     transform: translateX(100%);
   }
-  body:has([data-modo="equipo"].activo) .barra::after {
+  body:has([data-modo="enemigos"].activo) .barra::after {
     transform: translateX(200%);
   }
   /* Título y botones, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
