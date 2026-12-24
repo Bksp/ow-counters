@@ -160,7 +160,8 @@ function puestoOcupado(heroe, grupo) {
   return `
     <button class="puesto ${clase}" data-quitar="${heroe}" title="${detalle}${accion}">
       <span class="hexagono">${retrato(heroe)}</span>
-      <span class="datos">${heroe}<span class="puntos">${puntos}</span></span>
+      <span class="nombre">${heroe}</span>
+      <span class="puntos">${puntos}</span>
     </button>`;
 }
 
