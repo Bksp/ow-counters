@@ -168,7 +168,7 @@ function pintarElegidos() {
       return Array.from({ length: cupo }, (_, i) =>
         heroes[i]
           ? puestoOcupado(heroes[i], grupo)
-          : `<div class="puesto"><span class="hexagono">${icono(rol)}</span>${rol}</div>`,
+          : `<div class="puesto"><span class="hexagono">${icono(rol)}</span></div>`,
       );
     });
 
