@@ -137,27 +137,29 @@ function duelos(heroe, grupo) {
   const vence = otros.filter((otro) => countersDe(otro).includes(heroe));
   const pierde = otros.filter((otro) => countersDe(heroe).includes(otro));
   const esMio = grupo === "equipo";
-  const texto = (inicio, heroes, clase) =>
-    heroes.length
-      ? `<small class="${clase}">${inicio} ${heroes.join(", ")}</small>`
-      : "";
+  const puntos = (heroes, clase) => `<i class="${clase}"></i>`.repeat(heroes.length);
+  const texto = (inicio, heroes) =>
+    heroes.length ? `${inicio} ${heroes.join(", ")}. ` : "";
   return {
     clase: tono((vence.length - pierde.length) * (esMio ? 1 : -1)),
-    textos:
-      texto("Counterea a", vence, esMio ? "favor" : "contra") +
-      texto("Lo counterea", pierde, esMio ? "contra" : "favor"),
+    puntos:
+      puntos(vence, esMio ? "favor" : "contra") +
+      puntos(pierde, esMio ? "contra" : "favor"),
+    detalle: texto("Counterea a", vence) + texto("Lo counterea", pierde),
   };
 }
 
 function puestoOcupado(heroe, grupo) {
-  const { clase, textos } = miRol
-    ? { clase: "", textos: "" }
+  const { clase, puntos, detalle } = miRol
+    ? { clase: "", puntos: "", detalle: "" }
     : duelos(heroe, grupo);
+  const accion =
+    marcando === listas[grupo] ? `Clic: quitar a ${heroe}` : "Clic: armar este equipo";
   return `
-    <button class="puesto ${clase}" data-quitar="${heroe}" title="${marcando === listas[grupo] ? `Quitar a ${heroe}` : "Armar este equipo"}">
+    <button class="puesto ${clase}" data-quitar="${heroe}" title="${detalle}${accion}">
       <span class="hexagono">${retrato(heroe)}</span>
       ${heroe}
-      ${textos}
+      <span class="puntos">${puntos}</span>
     </button>`;
 }
 
