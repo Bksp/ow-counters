@@ -1102,6 +1102,21 @@ footer a:hover {
   .minis .minis {
     flex-basis: 100%;
   }
+  /* "Tu equipo, uno por uno": las etiquetas en una columna fija y los héroes alineados a su derecha */
+  .propia .minis .minis {
+    margin-right: 0;
+  }
+  .propia .minis .minis:has(> .mini) {
+    position: relative;
+    padding-left: 5.6rem;
+  }
+  .propia .minis .minis:has(> .mini) > span:first-child {
+    position: absolute;
+    top: 1.45rem;
+    left: 0;
+    margin: 0;
+    transform: translateY(-50%);
+  }
   .enfrentamiento > .mini {
     flex-direction: column;
     gap: 0.15rem;
