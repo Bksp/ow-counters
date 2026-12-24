@@ -233,15 +233,43 @@ button.activo {
     0 0 12px var(--modo),
     inset 0 0 12px var(--modo);
 }
-#elegidos {
+/* Equipos arriba, consejos en medio y selector abajo. Las páginas solo existen en celular */
+#paginas {
+  flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 25.5rem minmax(0, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 1.2rem;
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 1.5rem;
 }
 /* Jugando solo no hay equipo propio: dos mitades */
-#elegidos:has(.equipo[hidden]) {
+#paginas:has(.pagina[hidden]) {
   grid-template-columns: 1fr 1fr;
+}
+.pagina {
+  display: contents;
+}
+.alineacion,
+.centro {
+  grid-row: 1;
+  margin-bottom: 1.2rem;
+}
+#resultado,
+.selector,
+footer {
+  grid-column: 1 / -1;
+}
+#resultado {
+  grid-row: 2;
+}
+.selector {
+  grid-row: 3;
+}
+footer {
+  grid-row: 4;
+}
+#ver-estadisticas,
+.selector[data-selector="equipo"] {
+  display: none;
 }
 .alineacion {
   --color: var(--enemigo);
@@ -408,7 +436,7 @@ button .hexagono {
 }
 
 /* Selector de héroes, como el del juego */
-#heroes {
+.selector {
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -553,6 +581,7 @@ button .hexagono {
 /* Avisos: siempre en el centro del espacio libre */
 #resultado:has(.aviso) {
   flex: 1;
+  align-self: stretch;
   align-items: center;
 }
 .aviso {
@@ -818,7 +847,7 @@ footer a:hover {
   }
 }
 
-/* Sin espacio para los tres roles en línea: uno debajo del otro */
+/* Sin espacio para los tres roles en línea: todo en una columna */
 @media (max-width: 1100px) {
   html {
     font-size: 16px;
@@ -826,9 +855,33 @@ footer a:hover {
   :root {
     --ficha: 52px;
   }
-  #heroes {
+  #paginas {
+    display: flex;
+    flex-direction: column;
+  }
+  .alineacion {
+    align-self: center;
+    margin-bottom: 1.5rem;
+  }
+  .centro {
+    order: 1;
+    align-items: center;
+  }
+  .centro:has(#recomendado:empty),
+  #vista {
+    display: none;
+  }
+  #resultado {
+    order: 1;
+  }
+  .selector {
+    position: static;
+    order: 2;
     flex-direction: column;
     align-items: center;
+  }
+  footer {
+    order: 3;
   }
   .rol h2 {
     margin: 0.4rem auto;
@@ -837,42 +890,127 @@ footer a:hover {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 1100px) {
-  #heroes {
-    position: static;
-  }
-  #elegidos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-  }
-  .centro {
-    order: 1;
-    flex-basis: 100%;
-    align-items: center;
-  }
-  .centro:has(#recomendado:empty),
-  #vista {
-    display: none;
-  }
-}
+
+/* Celular: tres páginas que se pasan deslizando, cada una con su propio scroll */
 @media (max-width: 900px) {
-  .minis .minis {
-    flex-basis: 100%;
-  }
   :root {
-    --inclinacion: 4deg;
-  }
-  .alineacion {
-    padding: 0 0.6rem;
+    --inclinacion: 0deg;
   }
   body {
-    padding: 0 1rem 1rem;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
   }
+  body:has(#ver-estadisticas.activo) {
+    --modo: var(--destacado);
+  }
+  #paginas {
+    flex-direction: row;
+    gap: 0;
+    min-height: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .pagina {
+    --modo: var(--enemigo);
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    padding: 1.5rem 1rem 1rem;
+    overflow: hidden auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  [data-pagina="equipo"] {
+    --modo: var(--equipo);
+  }
+  .alineacion {
+    flex-shrink: 0;
+    align-self: stretch;
+    margin-bottom: 1rem;
+    padding: 0 0.6rem;
+  }
+  .selector,
+  .selector[data-selector="equipo"] {
+    display: flex;
+    margin: 0 -1rem;
+    padding: 0.4rem 1rem 0;
+    background: none;
+    border: 0;
+  }
+  .rol h2 {
+    background: none;
+  }
+  footer {
+    margin-top: auto;
+  }
+
   .barra {
-    position: static;
-    margin: 0 -1rem 1.6rem;
-    padding: 0.8rem 1rem;
+    position: relative;
+    gap: 0.45rem 0.8rem;
+    margin: 0;
+    padding: 0.6rem 1rem;
+  }
+  .barra h1 {
+    flex: 1;
+    font-size: 1.6rem;
+  }
+  .barra button,
+  .barra input {
+    height: 2.2rem;
+  }
+  .barra .segmento,
+  .buscador {
+    flex: 1 0 100%;
+  }
+  .segmento button {
+    flex: 1;
+    padding: 0 0.3rem;
+  }
+  .segmento > span {
+    padding: 0 0.3rem;
+  }
+  /* Título y Limpiar, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
+  #limpiar {
+    order: 1;
+  }
+  .buscador {
+    order: 2;
+  }
+  .segmento {
+    order: 3;
+  }
+  .segmento:has([data-modo]) {
+    order: 4;
+  }
+  .segmento:has([data-modo]) > span {
+    display: none;
+  }
+  #ver-estadisticas {
+    display: block;
+  }
+
+  /* Recuadros rectos y del mismo ancho */
+  .enfrentamiento::before {
+    transform: none;
+  }
+  .enfrentamiento {
+    margin: 0;
+  }
+  .centro {
+    align-items: stretch;
+  }
+  .caja.destacada::before {
+    left: 0;
+  }
+  .caja.destacada::after {
+    right: 0;
+  }
+  .minis .minis {
+    flex-basis: 100%;
   }
   .enfrentamiento > .mini {
     flex-direction: column;
@@ -880,16 +1018,22 @@ footer a:hover {
     min-width: 3.7rem;
     font-size: 0.85rem;
   }
-  .barra h1,
-  .segmento {
-    width: 100%;
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  #paginas {
+    scroll-behavior: smooth;
   }
-  .segmento button {
-    flex: 1;
-    padding: 0 0.4rem;
+}
+/* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
+@media (max-width: 900px) and (max-height: 500px) {
+  .barra h1 {
+    display: none;
   }
-  #heroes {
-    margin: 0 -1rem;
-    padding: 0.7rem 1rem;
+  .barra .segmento,
+  .buscador {
+    flex: 1 1 40%;
+  }
+  #limpiar {
+    order: 2;
   }
 }

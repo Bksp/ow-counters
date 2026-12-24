@@ -13,10 +13,11 @@ const ICONOS = {
   Support: '<path d="M8.5 2h7v6.5H22v7h-6.5V22h-7v-6.5H2v-7h6.5z"/>',
 };
 
-const zonaHeroes = document.querySelector("#heroes");
+const selectores = document.querySelectorAll(".selector");
 const resultado = document.querySelector("#resultado");
 const recomendado = document.querySelector("#recomendado");
-const elegidos = document.querySelector("#elegidos");
+const paginas = document.querySelector("#paginas");
+const verEstadisticas = document.querySelector("#ver-estadisticas");
 const vista = document.querySelector("#vista");
 const buscar = document.querySelector("#buscar");
 const botonesRol = document.querySelectorAll("[data-rol]");
@@ -27,6 +28,16 @@ const equipo = new Set();
 const listas = { enemigos, equipo };
 let marcando = enemigos;
 let miRol = "";
+
+// En celular se desliza entre tres páginas: enemigos, estadísticas y equipo
+const enCelular = matchMedia("(max-width: 900px)");
+let pagina = "enemigos";
+
+const botonesHeroe = () => document.querySelectorAll(".selector button");
+
+// En celular cada equipo tiene su propio selector; en escritorio hay uno para ambos
+const listaDe = (selector) =>
+  enCelular.matches ? listas[selector.dataset.selector] : marcando;
 
 const normalizar = (texto) =>
   texto
@@ -104,7 +115,7 @@ const bloqueSubrol = ([subrol, heroes]) => `
   </div>`;
 
 function pintarHeroes() {
-  zonaHeroes.innerHTML = Object.entries(SUBROLES)
+  const html = Object.entries(SUBROLES)
     .map(([rol, subroles]) => {
       const bloques = Object.entries(subroles).map(bloqueSubrol);
       return `
@@ -115,6 +126,7 @@ function pintarHeroes() {
         </div>`;
     })
     .join("");
+  selectores.forEach((selector) => (selector.innerHTML = html));
 }
 
 function mostrarVista(heroe) {
@@ -122,6 +134,9 @@ function mostrarVista(heroe) {
     ? `<b>${heroe}</b><span>${subrolDe(heroe)} ${icono(rolDe(heroe))}</span>`
     : "<i>VS</i>";
 }
+
+const viendoEstadisticas = () =>
+  enCelular.matches && pagina === "estadisticas";
 
 function pintarControles() {
   botonesRol.forEach((boton) => {
@@ -131,14 +146,18 @@ function pintarControles() {
   botonesModo.forEach((boton) => {
     const lista = listas[boton.dataset.modo];
     boton.hidden = lista === equipo && miRol !== "";
-    boton.classList.toggle("activo", lista === marcando);
+    boton.classList.toggle("activo", lista === marcando && !viendoEstadisticas());
     boton.querySelector("b").textContent = lista.size;
   });
+  verEstadisticas.classList.toggle("activo", viendoEstadisticas());
 
-  zonaHeroes.querySelectorAll("button").forEach((boton) => {
-    const activo = marcando.has(boton.dataset.heroe);
-    boton.classList.toggle("activo", activo);
-    boton.setAttribute("aria-pressed", activo);
+  selectores.forEach((selector) => {
+    const lista = listaDe(selector);
+    selector.querySelectorAll("button").forEach((boton) => {
+      const activo = lista.has(boton.dataset.heroe);
+      boton.classList.toggle("activo", activo);
+      boton.setAttribute("aria-pressed", activo);
+    });
   });
 }
 
@@ -188,14 +207,17 @@ function pintarElegidos() {
     });
 
   const pintar = (titulo, grupo) => {
-    const zona = elegidos.querySelector(`.${grupo}`);
-    zona.classList.toggle("activa", marcando === listas[grupo]);
+    const zona = paginas.querySelector(`.${grupo}`);
+    zona.classList.toggle(
+      "activa",
+      enCelular.matches || marcando === listas[grupo],
+    );
     zona.innerHTML = `<h2>${titulo}</h2>${puestos(grupo).join("")}`;
   };
 
   pintar("Rivales", "enemigos");
   pintar("Tu equipo", "equipo");
-  elegidos.querySelector(".equipo").hidden = miRol !== "";
+  paginas.querySelector("[data-pagina=equipo]").hidden = miRol !== "";
 }
 
 function consejosPorEnemigo() {
@@ -292,7 +314,7 @@ function actualizar() {
 
 function filtrarHeroes() {
   const texto = normalizar(buscar.value);
-  zonaHeroes.querySelectorAll("button").forEach((boton) => {
+  botonesHeroe().forEach((boton) => {
     const coincide = normalizar(boton.dataset.heroe).includes(texto);
     boton.classList.toggle("apagado", !coincide);
   });
@@ -303,34 +325,71 @@ botonesRol.forEach((boton) => {
     miRol = boton.dataset.rol;
     if (miRol) marcando = enemigos;
     actualizar();
+    leerPagina();
   });
 });
 
 botonesModo.forEach((boton) => {
   boton.addEventListener("click", () => {
+    if (enCelular.matches) {
+      irAPagina(boton.dataset.modo);
+      return;
+    }
     marcando = listas[boton.dataset.modo];
     actualizar();
   });
 });
 
-zonaHeroes.addEventListener("click", (evento) => {
-  const heroe = evento.target.closest("button")?.dataset.heroe;
-  if (!heroe) return;
-  if (marcando.has(heroe)) {
-    marcando.delete(heroe);
+function irAPagina(nombre) {
+  const destino = paginas.querySelector(`[data-pagina=${nombre}]`);
+  paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft });
+}
+
+// La página a la vista decide a qué equipo se marcan los héroes
+function leerPagina() {
+  if (!enCelular.matches) return;
+  const visibles = paginas.querySelectorAll(".pagina:not([hidden])");
+  const actual = Math.round(paginas.scrollLeft / paginas.clientWidth);
+  const nombre = visibles[actual]?.dataset.pagina;
+  if (!nombre || nombre === pagina) return;
+  pagina = nombre;
+  marcando = listas[pagina] || marcando;
+  pintarControles();
+}
+
+verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
+paginas.addEventListener("scroll", leerPagina, { passive: true });
+enCelular.addEventListener("change", () => {
+  pagina = enemigos === marcando ? "enemigos" : "equipo";
+  leerPagina();
+  actualizar();
+});
+
+function alternarHeroe(heroe, lista) {
+  if (lista.has(heroe)) {
+    lista.delete(heroe);
   } else {
     const rol = rolDe(heroe);
-    const delMismoRol = [...marcando].filter((h) => rolDe(h) === rol);
-    if (delMismoRol.length === CUPOS[rol]) marcando.delete(delMismoRol[0]);
-    marcando.add(heroe);
+    const delMismoRol = [...lista].filter((h) => rolDe(h) === rol);
+    if (delMismoRol.length === CUPOS[rol]) lista.delete(delMismoRol[0]);
+    lista.add(heroe);
   }
   actualizar();
+}
+
+selectores.forEach((selector) => {
+  selector.addEventListener("click", ({ target }) => {
+    const heroe = target.closest("button")?.dataset.heroe;
+    if (heroe) alternarHeroe(heroe, listaDe(selector));
+  });
 });
 
 // En el selector: verde a quienes les gana el héroe señalado, rojo a sus counters
 function compararEnSelector(heroe) {
-  zonaHeroes.classList.toggle("comparando", Boolean(heroe));
-  zonaHeroes.querySelectorAll("button").forEach((boton) => {
+  selectores.forEach((selector) =>
+    selector.classList.toggle("comparando", Boolean(heroe)),
+  );
+  botonesHeroe().forEach((boton) => {
     const otro = boton.dataset.heroe;
     boton.classList.toggle("mirado", otro === heroe);
     boton.classList.toggle("gana", countersDe(otro).includes(heroe));
@@ -346,26 +405,28 @@ function mirarHeroe(heroe) {
 // En pantallas táctiles no se compara: el resaltado quedaría fijo tras cada toque
 const hayMouse = matchMedia("(hover: hover)");
 
-for (const evento of ["mouseover", "focusin"]) {
-  zonaHeroes.addEventListener(evento, ({ target }) => {
-    const boton = target.closest("button");
-    if (!boton) return;
-    const { heroe } = boton.dataset;
-    if (hayMouse.matches || boton.matches(":focus-visible")) mirarHeroe(heroe);
-    else mostrarVista(heroe);
-  });
-}
-for (const evento of ["mouseleave", "focusout"]) {
-  zonaHeroes.addEventListener(evento, () => mirarHeroe());
-}
+selectores.forEach((selector) => {
+  for (const evento of ["mouseover", "focusin"]) {
+    selector.addEventListener(evento, ({ target }) => {
+      const boton = target.closest("button");
+      if (!boton) return;
+      const { heroe } = boton.dataset;
+      if (hayMouse.matches || boton.matches(":focus-visible")) mirarHeroe(heroe);
+      else mostrarVista(heroe);
+    });
+  }
+  for (const evento of ["mouseleave", "focusout"]) {
+    selector.addEventListener(evento, () => mirarHeroe());
+  }
+});
 
 // Clic en una alineación: pasa a armar ese equipo. Si ya se estaba armando, quita al héroe.
-elegidos.addEventListener("click", (evento) => {
+paginas.addEventListener("click", (evento) => {
   const grupo = evento.target.closest("[data-alineacion]")?.dataset.alineacion;
   if (!grupo) return;
   const heroe = evento.target.closest("[data-quitar]")?.dataset.quitar;
-  if (marcando !== listas[grupo]) marcando = listas[grupo];
-  else if (heroe) marcando.delete(heroe);
+  if (!enCelular.matches && marcando !== listas[grupo]) marcando = listas[grupo];
+  else if (heroe) listas[grupo].delete(heroe);
   else return;
   actualizar();
 });
@@ -376,10 +437,15 @@ document.querySelector("#limpiar").addEventListener("click", () => {
   actualizar();
 });
 
+// En estadísticas no hay selector: al buscar se vuelve al equipo que se estaba marcando
+buscar.addEventListener("focus", () => {
+  if (viendoEstadisticas()) irAPagina(marcando === equipo ? "equipo" : "enemigos");
+});
 buscar.addEventListener("input", filtrarHeroes);
 buscar.addEventListener("keydown", (evento) => {
   if (evento.key !== "Enter" || !buscar.value.trim()) return;
-  zonaHeroes.querySelector("button:not(.apagado)")?.click();
+  const encontrado = document.querySelector(".selector button:not(.apagado)");
+  if (encontrado) alternarHeroe(encontrado.dataset.heroe, marcando);
   buscar.value = "";
   filtrarHeroes();
 });
