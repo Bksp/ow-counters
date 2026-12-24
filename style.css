@@ -1281,13 +1281,13 @@ footer a:hover {
   top: 50%;
   right: 0;
   z-index: 4;
-  width: 2.3rem;
-  height: 9.5rem;
-  padding-right: 0.5rem;
+  width: 1.8rem;
+  height: 9rem;
+  padding-right: 0.45rem;
   color: #17060f;
-  font-size: 1.15rem;
+  font-size: 1rem;
   letter-spacing: 0.08em;
-  line-height: 2.3rem;
+  line-height: 1.35rem;
   text-align: center;
   text-transform: uppercase;
   writing-mode: vertical-rl;
