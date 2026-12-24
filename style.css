@@ -990,6 +990,9 @@ footer a:hover {
   .rol.visible {
     display: flex;
   }
+  .rol.cabe {
+    touch-action: pan-x;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .rol.desde-abajo {
       animation: desde-abajo 0.25s ease-out;

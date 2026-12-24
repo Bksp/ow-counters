@@ -338,6 +338,7 @@ function actualizar() {
   pintarResultado();
   evitarScroll();
   guardar();
+  document.querySelectorAll(".rol.visible").forEach(marcarSiCabe);
 }
 
 // Los equipos y el modo de juego se guardan en el navegador: al recargar siguen ahí
@@ -460,6 +461,7 @@ function mostrarRol(selector, numero, paso = 0) {
   roles.forEach((rol, i) => rol.classList.toggle("visible", i === n));
   const rol = roles[n];
   rol.scrollTop = 0;
+  marcarSiCabe(rol);
   rol.classList.remove("desde-abajo", "desde-arriba");
   if (paso) {
     void rol.offsetWidth; // reinicia la animación
@@ -469,6 +471,14 @@ function mostrarRol(selector, numero, paso = 0) {
     punto.classList.toggle("actual", i === n);
   });
 }
+
+// Si el rol cabe entero, el navegador no intenta scroll vertical y el gesto queda para cambiar de rol
+function marcarSiCabe(rol) {
+  rol.classList.toggle("cabe", rol.scrollHeight <= rol.clientHeight + 1);
+}
+addEventListener("resize", () =>
+  document.querySelectorAll(".rol.visible").forEach(marcarSiCabe),
+);
 
 function cambiarRol(selector, paso) {
   const actual = rolesDe(selector).findIndex((rol) =>
@@ -485,7 +495,9 @@ function puedeCambiar(selector, paso) {
 }
 
 selectores.forEach((selector) => {
+  // Se decide al soltar o si el navegador cancela el toque, con la última posición vista
   let inicio = null;
+  let ultimo = null;
   selector.addEventListener(
     "touchstart",
     ({ touches: [toque] }) => {
@@ -495,22 +507,29 @@ selectores.forEach((selector) => {
         arriba: puedeCambiar(selector, -1),
         abajo: puedeCambiar(selector, 1),
       };
+      ultimo = inicio;
     },
     { passive: true },
   );
   selector.addEventListener(
-    "touchend",
-    ({ changedTouches: [toque] }) => {
-      if (!inicio || !enCelular.matches) return;
-      const dx = toque.clientX - inicio.x;
-      const dy = toque.clientY - inicio.y;
-      const vertical = Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.5;
-      if (vertical && dy < 0 && inicio.abajo) cambiarRol(selector, 1);
-      if (vertical && dy > 0 && inicio.arriba) cambiarRol(selector, -1);
-      inicio = null;
+    "touchmove",
+    ({ touches: [toque] }) => {
+      if (toque) ultimo = { x: toque.clientX, y: toque.clientY };
     },
     { passive: true },
   );
+  const soltar = ({ changedTouches: [toque] }) => {
+    if (!inicio || !enCelular.matches) return;
+    const fin = toque ? { x: toque.clientX, y: toque.clientY } : ultimo;
+    const dx = fin.x - inicio.x;
+    const dy = fin.y - inicio.y;
+    const vertical = Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.5;
+    if (vertical && dy < 0 && inicio.abajo) cambiarRol(selector, 1);
+    if (vertical && dy > 0 && inicio.arriba) cambiarRol(selector, -1);
+    inicio = null;
+  };
+  selector.addEventListener("touchend", soltar, { passive: true });
+  selector.addEventListener("touchcancel", soltar, { passive: true });
   let ultimaRueda = 0;
   selector.addEventListener(
     "wheel",
