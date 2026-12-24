@@ -388,6 +388,7 @@ botonesRol.forEach((boton) => {
     if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
     centrarPagina();
+    selectores.forEach(centrarRol);
   });
 });
 
@@ -442,6 +443,44 @@ function centrarAlDetenerse() {
     paginas.classList.remove("moviendo");
   }, 150);
 }
+
+// Selector en celular: los roles también giran sin fin (Tank, Damage, Support, Tank...).
+// El rol a la vista queda al medio, con el anterior arriba y el siguiente abajo.
+function centrarRol(selector) {
+  const roles = [...selector.querySelectorAll(".rol")];
+  if (!enCelular.matches) {
+    roles.forEach((rol) => {
+      rol.style.order = "";
+      rol.classList.remove("ultimo");
+    });
+    return;
+  }
+  if (!selector.clientHeight) return; // página oculta
+  const arriba = () => selector.getBoundingClientRect().top + selector.clientTop;
+  const alto = (rol) => rol.getBoundingClientRect().top - arriba();
+  roles.sort((a, b) => alto(a) - alto(b));
+  const i = Math.max(0, roles.findLastIndex((rol) => alto(rol) <= 1));
+  const actual = roles[i];
+  const dentro = -alto(actual); // cuánto se bajó dentro del rol actual
+  const n = roles.length;
+  [roles[(i + n - 1) % n], actual, roles[(i + 1) % n]].forEach((rol, lugar) => {
+    rol.style.order = lugar;
+    rol.classList.toggle("ultimo", lugar === 2);
+  });
+  selector.scrollTop += alto(actual) + dentro;
+}
+
+selectores.forEach((selector) => {
+  let espera;
+  const centrarAlSoltar = () => {
+    clearTimeout(espera);
+    espera = setTimeout(
+      () => (tocando ? centrarAlSoltar() : centrarRol(selector)),
+      150,
+    );
+  };
+  selector.addEventListener("scroll", centrarAlSoltar, { passive: true });
+});
 
 // La página a la vista decide a qué equipo se marcan los héroes
 function leerPagina() {
@@ -512,6 +551,7 @@ enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
   centrarPagina();
+  selectores.forEach(centrarRol);
 });
 
 function alternarHeroe(heroe, lista) {
@@ -638,6 +678,7 @@ pintarHeroes();
 mostrarVista();
 actualizar();
 centrarPagina();
+selectores.forEach(centrarRol);
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Los equipos están guardados, así que recargar no los pierde.

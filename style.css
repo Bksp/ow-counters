@@ -981,8 +981,13 @@ footer a:hover {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-  .rol:last-child {
+  .rol:last-child,
+  .rol.ultimo {
     min-height: 100%;
+  }
+  /* Con los roles girando, el último a la vista es el que va marcado */
+  .selector:has(.ultimo) .rol:not(.ultimo) {
+    min-height: calc(100% - 2.6rem);
   }
   /* Los héroes van al centro del espacio que deja el título */
   .rol h2 + .fila {
