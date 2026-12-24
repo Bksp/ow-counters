@@ -55,8 +55,6 @@ const amenazasDe = (heroe) =>
   countersDe(heroe).filter((counter) => enemigos.has(counter));
 
 const convieneReemplazar = (heroe) =>
-  !miRol &&
-  equipo.has(heroe) &&
   amenazasDe(heroe).length >= COUNTERS_PARA_REEMPLAZAR;
 
 const puntaje = (heroe) =>
@@ -97,7 +95,6 @@ const botonHeroe = (heroe) => `
   <button data-heroe="${heroe}" aria-pressed="false" aria-label="${heroe}">
     ${retrato(heroe)}
     <span>${heroe}</span>
-    ${ICONO_REEMPLAZAR}
   </button>`;
 
 const bloqueSubrol = ([subrol, heroes]) => `
@@ -139,15 +136,7 @@ function pintarControles() {
   });
 
   zonaHeroes.querySelectorAll("button").forEach((boton) => {
-    const { heroe } = boton.dataset;
-    const activo = marcando.has(heroe);
-    const reemplazar = convieneReemplazar(heroe);
-    const motivo = reemplazar
-      ? `Conviene reemplazar a ${heroe}: lo counterea ${amenazasDe(heroe).join(", ")}`
-      : "";
-    boton.classList.toggle("reemplazar", reemplazar);
-    boton.title = motivo;
-    boton.setAttribute("aria-label", motivo || heroe);
+    const activo = marcando.has(boton.dataset.heroe);
     boton.classList.toggle("activo", activo);
     boton.setAttribute("aria-pressed", activo);
   });
@@ -175,11 +164,13 @@ function puestoOcupado(heroe, grupo) {
   const { clase, puntos, detalle } = miRol
     ? { clase: "", puntos: "", detalle: "" }
     : duelos(heroe, grupo);
+  const reemplazar = grupo === "equipo" && convieneReemplazar(heroe);
+  const consejo = reemplazar ? "Conviene reemplazarlo. " : "";
   const accion =
     marcando === listas[grupo] ? `Clic: quitar a ${heroe}` : "Clic: armar este equipo";
   return `
-    <button class="puesto ${clase}" data-quitar="${heroe}" title="${detalle}${accion}">
-      <span class="hexagono">${retrato(heroe)}</span>
+    <button class="puesto ${clase}" data-quitar="${heroe}" title="${consejo}${detalle}${accion}">
+      <span class="hexagono">${retrato(heroe)}${reemplazar ? ICONO_REEMPLAZAR : ""}</span>
       <span class="nombre">${heroe}</span>
       <span class="puntos">${puntos}</span>
     </button>`;
