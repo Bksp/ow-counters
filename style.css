@@ -1296,7 +1296,8 @@ footer a:hover {
     color-mix(in srgb, var(--destacado) 70%, #fff),
     var(--destacado)
   );
-  clip-path: polygon(0 0, 65% 0, 100% 50%, 65% 100%, 0 100%, 22% 50%);
+  /* Rectángulo pegado al borde de la pantalla y flecha hacia las estadísticas */
+  clip-path: polygon(0 0, 65% 0, 100% 50%, 65% 100%, 0 100%);
   filter: drop-shadow(0 0 8px var(--destacado));
   translate: 0 -50%;
   pointer-events: none;
@@ -1313,8 +1314,26 @@ footer a:hover {
   rotate: 180deg;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Entra deslizándose desde el borde y después late */
   .pagina.completa::after {
-    animation: brillar 1.6s ease-in-out infinite;
+    animation:
+      entrar-derecha 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+      brillar 1.6s ease-in-out 0.45s infinite;
+  }
+  [data-pagina="enemigos"].completa::after {
+    animation-name: entrar-izquierda, brillar;
+  }
+}
+@keyframes entrar-derecha {
+  from {
+    opacity: 0;
+    translate: 100% -50%;
+  }
+}
+@keyframes entrar-izquierda {
+  from {
+    opacity: 0;
+    translate: -100% -50%;
   }
 }
 @keyframes brillar {
