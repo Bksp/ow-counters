@@ -1,15 +1,18 @@
 const enemigos = new Set();
+// "Soldier: 76" -> "soldier-76", "Lúcio" -> "lucio"
+const archivo = h => h.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const zonaHeroes = document.querySelector("#heroes");
 const resultado = document.querySelector("#resultado");
 
 for (const [rol, lista] of Object.entries(HEROES)) {
   zonaHeroes.insertAdjacentHTML("beforeend", `<h2>${rol}</h2><div class="grupo">${
-    lista.map(h => `<button data-heroe="${h}" aria-pressed="false">${h}</button>`).join("")
+    lista.map(h => `<button data-heroe="${h}" aria-pressed="false" title="${h}"><img src="img/${archivo(h)}.png" alt="" onerror="this.remove()"><span>${h}</span></button>`).join("")
   }</div>`);
 }
 
 zonaHeroes.addEventListener("click", e => {
-  const heroe = e.target.dataset.heroe;
+  const heroe = e.target.closest("button")?.dataset.heroe;
   if (!heroe) return;
   if (enemigos.has(heroe)) enemigos.delete(heroe);
   else if (enemigos.size < 5) enemigos.add(heroe);
