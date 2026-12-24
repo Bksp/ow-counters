@@ -554,6 +554,17 @@ button .hexagono {
 .caja.destacada h2 {
   margin-inline: auto;
 }
+/* Forma de \_/ para encajar entre los dos equipos */
+.caja.destacada::before,
+.caja.destacada::after {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1.4rem) 100%, 1.4rem 100%);
+}
+.caja.destacada::before {
+  inset: 0 -0.8rem;
+}
+.caja.destacada::after {
+  inset: 2px calc(2px - 0.8rem);
+}
 
 /* Héroes en miniatura dentro de los consejos */
 .alineacion h2::before,
