@@ -268,6 +268,7 @@ footer {
   grid-row: 4;
 }
 #ver-estadisticas,
+#desplegar,
 .selector[data-selector="equipo"] {
   display: none;
 }
@@ -939,7 +940,18 @@ footer a:hover {
     margin: 0 -1rem;
     padding: 0.4rem 1rem 0;
     background: none;
-    border: 0;
+    border-top: 1px solid var(--borde);
+  }
+  /* El equipo queda fijo arriba y solo se desplaza el selector */
+  .pagina:has(.selector) {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  .pagina .selector {
+    flex: 1;
+    min-height: 0;
+    padding-bottom: 1rem;
+    overflow: hidden auto;
   }
   .rol h2 {
     background: none;
@@ -956,7 +968,8 @@ footer a:hover {
   }
   .barra h1 {
     flex: 1;
-    font-size: 1.6rem;
+    font-size: min(1.5rem, 5.6vw);
+    white-space: nowrap;
   }
   .barra button,
   .barra input {
@@ -973,7 +986,37 @@ footer a:hover {
   .segmento > span {
     padding: 0 0.3rem;
   }
-  /* Título y Limpiar, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
+  .barra.contraida > :is(.segmento, .buscador) {
+    display: none;
+  }
+  #desplegar {
+    display: block;
+    padding: 0 0.9rem;
+  }
+  #desplegar .icono {
+    transition: transform 0.15s;
+  }
+  .barra:not(.contraida) #desplegar .icono {
+    transform: rotate(180deg);
+  }
+  #limpiar {
+    padding: 0 0.9rem;
+  }
+  /* La línea de la barra indica la página, también con las pestañas ocultas */
+  .barra::after {
+    right: auto;
+    width: calc(100% / 3);
+    background: var(--modo);
+    transition: transform 0.2s;
+  }
+  body:has(#ver-estadisticas.activo) .barra::after {
+    transform: translateX(100%);
+  }
+  body:has([data-modo="equipo"].activo) .barra::after {
+    transform: translateX(200%);
+  }
+  /* Título y botones, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
+  #desplegar,
   #limpiar {
     order: 1;
   }
@@ -1026,14 +1069,20 @@ footer a:hover {
 }
 /* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
 @media (max-width: 900px) and (max-height: 500px) {
-  .barra h1 {
+  .barra:not(.contraida) h1 {
     display: none;
   }
   .barra .segmento,
   .buscador {
     flex: 1 1 40%;
   }
+  #desplegar,
   #limpiar {
     order: 2;
+  }
+}
+@media (max-width: 430px) {
+  .alineacion {
+    height: 8.6rem;
   }
 }

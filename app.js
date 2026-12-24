@@ -431,6 +431,17 @@ paginas.addEventListener("click", (evento) => {
   actualizar();
 });
 
+// En celular la barra se contrae para dejar más espacio a las páginas
+const desplegar = document.querySelector("#desplegar");
+desplegar.addEventListener("click", () => {
+  const contraida = desplegar.parentElement.classList.toggle("contraida");
+  desplegar.setAttribute("aria-expanded", !contraida);
+  desplegar.setAttribute(
+    "aria-label",
+    contraida ? "Mostrar controles" : "Ocultar controles",
+  );
+});
+
 document.querySelector("#limpiar").addEventListener("click", () => {
   enemigos.clear();
   equipo.clear();
