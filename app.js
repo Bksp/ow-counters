@@ -437,14 +437,18 @@ function centrarAlDetenerse() {
   esperaCentrar = setTimeout(() => {
     const quieto = paginas.scrollLeft % paginas.clientWidth;
     const enSuSitio = quieto < 1 || paginas.clientWidth - quieto < 1;
-    if (tocando || !enSuSitio) centrarAlDetenerse();
-    else centrarPagina();
+    if (tocando || !enSuSitio) return centrarAlDetenerse();
+    centrarPagina();
+    paginas.classList.remove("moviendo");
   }, 150);
 }
 
 // La página a la vista decide a qué equipo se marcan los héroes
 function leerPagina() {
   if (!enCelular.matches) return;
+  // Mientras se desliza no hay brillos ni animaciones
+  paginas.classList.add("moviendo");
+  paginas.classList.remove(...ASOMAR);
   centrarAlDetenerse();
   const mitad = paginas.clientWidth / 2;
   const nombre = [...paginas.querySelectorAll(".pagina:not([hidden])")].find(
@@ -493,6 +497,7 @@ setInterval(() => {
   if (!enCelular.matches || !listas[pagina] || listas[pagina].size < 5) return;
   if (document.hidden || sinAnimaciones.matches) return;
   if (Date.now() - ultimaInteraccion < 3000) return;
+  if (tocando || paginas.classList.contains("moviendo")) return;
   asomar(pagina === "equipo" ? "asomar-derecha" : "asomar-izquierda");
 }, 4000);
 const pistaDeslizar = setInterval(() => {
