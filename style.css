@@ -492,8 +492,8 @@ button .hexagono {
   opacity: 0.25;
 }
 /* Al señalar un héroe: verde a quienes les gana, rojo sus counters */
-.comparando .fichas button:not(.mirado, .gana, .pierde) {
-  opacity: 0.3;
+.comparando .fichas button:not(.mirado, .gana, .pierde, .apagado) {
+  opacity: 0.75;
 }
 .comparando .fichas button.gana,
 .comparando .fichas button.pierde {
