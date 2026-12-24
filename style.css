@@ -5,7 +5,7 @@
   --equipo: #2b7fff;
   --destacado: #ff8ae2;
   --panel: #1e0a24;
-  --borde: #561f4c;
+  --borde: #3b1a52;
   --modo: var(--enemigo);
 }
 body:has([data-modo="equipo"].activo) {
@@ -22,14 +22,35 @@ html {
 }
 body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 460px;
   grid-template-rows: auto auto 1fr;
-  column-gap: 1.2rem;
-  max-width: 1500px;
+  column-gap: 2rem;
+  max-width: 1900px;
   margin: 0 auto;
-  padding: 0.6rem 1rem 1rem;
+  padding: 0.8rem 1.5rem 1.5rem;
   color: #f2f0ff;
   font-family: "BigNoodleTitling", "Chakra Petch", "Bahnschrift", sans-serif;
+}
+.idioma {
+  grid-column: 1;
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.idioma button {
+  font-family: inherit;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  background: var(--panel);
+  border: 2px solid var(--borde);
+  color: #b9a9c9;
+  border-radius: 0;
+}
+.idioma button.activo {
+  border-color: var(--modo);
+  color: #fff;
+  box-shadow: 0 0 10px var(--modo);
 }
 h1,
 .panel,
@@ -53,7 +74,7 @@ h1::after {
   height: 3px;
   margin-top: 0.4rem;
   background: linear-gradient(90deg, var(--modo), transparent 70%);
-  border-radius: 2px;
+  border-radius: 0;
 }
 h2 {
   margin: 0;
@@ -70,7 +91,7 @@ input {
   color: inherit;
   background: var(--panel);
   border: 2px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 0;
 }
 button {
   cursor: pointer;
@@ -95,7 +116,6 @@ button.activo {
   padding: 0.3rem 0.6rem;
   background: var(--panel);
   border: 2px solid var(--borde);
-  border-radius: 8px;
 }
 .paso h2 {
   min-width: 11rem;
@@ -167,7 +187,7 @@ button.activo {
   width: clamp(48px, 8vh, 72px);
   height: clamp(48px, 8vh, 72px);
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 0;
   filter: drop-shadow(0 0 6px #00000088);
 }
 .grupo button.activo {
@@ -188,7 +208,7 @@ button.activo {
   padding: 0.6rem;
   background: #1e0a24cc;
   border: 2px solid var(--borde);
-  border-radius: 10px;
+  border-radius: 0;
   line-height: 1.35;
 }
 #resultado:empty::before {
@@ -204,15 +224,15 @@ button.activo {
   padding: 0.5rem 0.8rem;
   background: var(--panel);
   border: 2px solid var(--color);
-  border-radius: 8px;
+  border-radius: 0;
 }
 .caja:nth-child(2):not(:last-child) {
   --color: var(--equipo);
 }
 .caja:last-child {
-  --color: var(--destacado);
+  --color: #b56bff;
   order: -1;
-  box-shadow: 0 0 12px #ff8ae244;
+  box-shadow: 0 0 12px #b56bff66;
 }
 .caja h2 {
   margin: 0 0 0.3rem;

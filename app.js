@@ -1,3 +1,72 @@
+const IDIOMAS = {
+  es: {
+    titulo: "¿Contra quién juegan?",
+    paso1: "1. ¿Cómo juegas?",
+    paso2: "2. Marca los héroes",
+    enEquipo: "En equipo",
+    soloComo: "Solo como:",
+    rolTank: "Tank",
+    rolDamage: "DPS",
+    rolSupport: "Support",
+    enemigos: "Enemigos <b>0</b>/5",
+    equipo: "Mi equipo <b>0</b>/5",
+    limpiar: "Limpiar",
+    buscar: "Escribe un héroe y presiona Enter",
+    hechoPor: "Hecho por",
+    disclaimer:
+      "Proyecto de fans sin fines de lucro, para aprender. No está afiliado ni respaldado por Blizzard Entertainment. Overwatch, sus personajes e imágenes son propiedad de Blizzard Entertainment. Counters orientativos, según Esports.gg (15 de diciembre de 2026).",
+    rivales: "Rivales",
+    tuEquipo: "Tu equipo",
+    nadieTodavia: "nadie todavía",
+    contraEnemigo: "Contra cada enemigo",
+    equipoUnoPorUno: "Tu equipo, uno por uno",
+    mejoresPicks: "Tus mejores picks",
+    equipoRecomendado: "Equipo recomendado",
+    marcaEnemigo: "Ahora marca al equipo enemigo.",
+    counterea: "lo counterea",
+    sinCounters: "sin counters al frente.",
+    opciones: "Opciones:",
+    puedeQuedarse: "Puede quedarse.",
+    sinDatos: "sin datos",
+    nadieRol: "nadie de tu rol",
+  },
+  en: {
+    titulo: "Who are they playing against?",
+    paso1: "1. How do you play?",
+    paso2: "2. Mark heroes",
+    enEquipo: "In team",
+    soloComo: "Solo as:",
+    rolTank: "Tank",
+    rolDamage: "DPS",
+    rolSupport: "Support",
+    enemigos: "Enemies <b>0</b>/5",
+    equipo: "My team <b>0</b>/5",
+    limpiar: "Clear",
+    buscar: "Type a hero and press Enter",
+    hechoPor: "Made by",
+    disclaimer:
+      "Fan project, nonprofit, for learning. Not affiliated or endorsed by Blizzard Entertainment. Overwatch, its characters and images are property of Blizzard Entertainment. Counters based on Esports.gg (December 15, 2026).",
+    rivales: "Rivals",
+    tuEquipo: "Your team",
+    nadieTodavia: "nobody yet",
+    contraEnemigo: "Against each enemy",
+    equipoUnoPorUno: "Your team, one by one",
+    mejoresPicks: "Your best picks",
+    equipoRecomendado: "Recommended team",
+    marcaEnemigo: "Now mark the enemy team.",
+    counterea: "is countered by",
+    sinCounters: "no counters ahead.",
+    opciones: "Options:",
+    puedeQuedarse: "Can stay.",
+    sinDatos: "no data",
+    nadieRol: "none of your role",
+  },
+};
+
+let idioma = "es";
+
+const t = (clave) => IDIOMAS[idioma][clave] || clave;
+
 const CUPOS = { Tank: 1, Damage: 2, Support: 2 };
 
 const zonaHeroes = document.querySelector("#heroes");
@@ -6,6 +75,7 @@ const elegidos = document.querySelector("#elegidos");
 const buscar = document.querySelector("#buscar");
 const botonesRol = document.querySelectorAll("[data-rol]");
 const botonesModo = document.querySelectorAll("[data-modo]");
+const botonesIdioma = document.querySelectorAll("[data-lang]");
 
 const enemigos = new Set();
 const equipo = new Set();
@@ -29,7 +99,8 @@ const amenazasDe = (heroe) =>
   countersDe(heroe).filter((counter) => enemigos.has(counter));
 
 const puntaje = (heroe) =>
-  [...enemigos].filter((enemigo) => countersDe(enemigo).includes(heroe))
+  [...enemigos]
+    .filter((enemigo) => countersDe(enemigo).includes(heroe))
     .length - amenazasDe(heroe).length;
 
 const ordenar = (heroes) =>
@@ -45,17 +116,26 @@ const linea = (titulo, texto) => `<p><b>${titulo}:</b> ${texto}</p>`;
 const caja = (titulo, contenido) =>
   `<div class="caja"><h2>${titulo}</h2>${contenido}</div>`;
 
-const botonHeroe = (heroe) => `
-  <button data-heroe="${heroe}" aria-pressed="false" title="${heroe}">
+const botonHeroe = (heroe) =>
+  `<button data-heroe="${heroe}" aria-pressed="false" title="${heroe}">
     <img src="img/${normalizar(heroe)}.png" alt="" onerror="this.remove()">
     <span>${heroe}</span>
   </button>`;
+
+function aplicarIdioma() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.innerHTML = t(el.dataset.i18n);
+  });
+  buscar.placeholder = t("buscar");
+}
 
 function pintarHeroes() {
   zonaHeroes.innerHTML = Object.entries(HEROES)
     .map(
       ([rol, heroes]) =>
-        `<h2>${rol}</h2><div class="grupo">${heroes.map(botonHeroe).join("")}</div>`,
+        `<h2>${t(rol.toLowerCase())}</h2><div class="grupo">${heroes
+          .map(botonHeroe)
+          .join("")}</div>`,
     )
     .join("");
 }
@@ -70,6 +150,10 @@ function pintarControles() {
     boton.hidden = lista === equipo && miRol !== "";
     boton.classList.toggle("activo", lista === marcando);
     boton.querySelector("b").textContent = lista.size;
+  });
+
+  botonesIdioma.forEach((boton) => {
+    boton.classList.toggle("activo", boton.dataset.lang === idioma);
   });
 
   zonaHeroes.querySelectorAll("button").forEach((boton) => {
@@ -87,11 +171,12 @@ function pintarElegidos() {
           `<button data-quitar="${heroe}" data-grupo="${grupo}">${heroe} ✕</button>`,
       )
       .join(" ");
-    return `<p>${titulo}: ${botones || "nadie todavía"}</p>`;
+    return `<p>${t(titulo)}: ${botones || t("nadieTodavia")}</p>`;
   };
 
   elegidos.innerHTML =
-    fila("Rivales", "enemigos") + (miRol ? "" : fila("Tu equipo", "equipo"));
+    fila("rivales", "enemigos") +
+    (miRol ? "" : fila("tuEquipo", "equipo"));
 }
 
 function consejosPorEnemigo() {
@@ -99,10 +184,10 @@ function consejosPorEnemigo() {
     const counters = countersDe(enemigo).filter(
       (heroe) => !miRol || rolDe(heroe) === miRol,
     );
-    const vacio = miRol ? "nadie de tu rol" : "sin datos";
+    const vacio = miRol ? t("nadieRol") : t("sinDatos");
     return linea(enemigo, counters.join(", ") || vacio);
   });
-  return caja("Contra cada enemigo", lineas.join(""));
+  return caja(t("contraEnemigo"), lineas.join(""));
 }
 
 function consejosDeEquipo() {
@@ -114,33 +199,34 @@ function consejosDeEquipo() {
       .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(propio))
       .slice(0, 3);
     const estado = amenazas.length
-      ? `lo counterea ${amenazas.join(", ")}.`
-      : "sin counters al frente.";
+      ? `${t("counterea")} ${amenazas.join(", ")}.`
+      : t("sinCounters");
     const sugerencia = cambios.length
-      ? `Opciones: ${cambios.map(conPuntaje).join(", ")}`
-      : "Puede quedarse.";
+      ? `${t("opciones")} ${cambios.map(conPuntaje).join(", ")}`
+      : t("puedeQuedarse");
     return linea(conPuntaje(propio), `${estado} ${sugerencia}`);
   });
-  return caja("Tu equipo, uno por uno", lineas.join(""));
+  return caja(t("equipoUnoPorUno"), lineas.join(""));
 }
 
 function mejoresPicks() {
   const picks = ordenar(HEROES[miRol]).slice(0, 3).map(conPuntaje);
-  return caja("Tus mejores picks", `<p>${picks.join(", ")}</p>`);
+  return caja(t("mejoresPicks"), `<p>${picks.join(", ")}</p>`);
 }
 
 function equipoRecomendado() {
   const lineas = Object.entries(CUPOS).map(([rol, cupo]) =>
-    linea(rol, ordenar(HEROES[rol]).slice(0, cupo).map(conPuntaje).join(", ")),
+    linea(
+      t(rol.toLowerCase()),
+      ordenar(HEROES[rol]).slice(0, cupo).map(conPuntaje).join(", "),
+    ),
   );
-  return caja("Equipo recomendado", lineas.join(""));
+  return caja(t("equipoRecomendado"), lineas.join(""));
 }
 
 function pintarResultado() {
   if (!enemigos.size) {
-    resultado.innerHTML = equipo.size
-      ? "<p>Ahora marca al equipo enemigo.</p>"
-      : "";
+    resultado.innerHTML = equipo.size ? `<p>${t("marcaEnemigo")}</p>` : "";
     return;
   }
 
@@ -173,6 +259,15 @@ botonesRol.forEach((boton) => {
 botonesModo.forEach((boton) => {
   boton.addEventListener("click", () => {
     marcando = listas[boton.dataset.modo];
+    actualizar();
+  });
+});
+
+botonesIdioma.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    idioma = boton.dataset.lang;
+    aplicarIdioma();
+    pintarHeroes();
     actualizar();
   });
 });
@@ -212,5 +307,6 @@ buscar.addEventListener("keydown", (evento) => {
   filtrarHeroes();
 });
 
+aplicarIdioma();
 pintarHeroes();
 actualizar();
