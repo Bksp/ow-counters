@@ -1224,22 +1224,31 @@ footer a:hover {
 .pagina.completa {
   position: relative;
 }
+/* Pestaña con punta, al estilo OW2, a media altura del borde que lleva a las estadísticas */
 .pagina.completa::after {
-  content: "›";
+  content: "Estadísticas";
   position: absolute;
-  inset: 0 0 0 auto;
+  top: 50%;
+  right: 0;
   z-index: 4;
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  color: #fff;
-  font-size: 2.6rem;
-  text-shadow: 0 0 10px var(--destacado);
+  width: 2.3rem;
+  height: 9.5rem;
+  padding-right: 0.5rem;
+  color: #17060f;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  line-height: 2.3rem;
+  text-align: center;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
   background: linear-gradient(
-    to left,
-    color-mix(in srgb, var(--destacado) 55%, transparent),
-    transparent
+    90deg,
+    color-mix(in srgb, var(--destacado) 70%, #fff),
+    var(--destacado)
   );
+  clip-path: polygon(0 0, 65% 0, 100% 50%, 65% 100%, 0 100%, 22% 50%);
+  filter: drop-shadow(0 0 8px var(--destacado));
+  translate: 0 -50%;
   pointer-events: none;
   transition: opacity 0.2s;
 }
@@ -1247,14 +1256,11 @@ footer a:hover {
   opacity: 0;
   animation: none;
 }
+/* Del lado de los rivales, la misma pestaña girada: apunta a la izquierda */
 [data-pagina="enemigos"].completa::after {
-  content: "‹";
-  inset: 0 auto 0 0;
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--destacado) 55%, transparent),
-    transparent
-  );
+  right: auto;
+  left: 0;
+  rotate: 180deg;
 }
 @media (prefers-reduced-motion: no-preference) {
   .pagina.completa::after {
