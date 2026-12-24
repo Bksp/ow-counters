@@ -13,32 +13,34 @@
       <button data-lang="en">EN</button>
     </div>
     <h1 data-i18n="titulo">¿Contra quién juegan?</h1>
-    <div class="panel">
-      <div class="paso">
-        <h2 data-i18n="paso1">1. ¿Cómo juegas?</h2>
-        <button data-rol="" data-i18n="enEquipo">En equipo</button>
-        <span data-i18n="soloComo">Solo como:</span>
-        <button data-rol="Tank" data-i18n="rolTank">Tank</button>
-        <button data-rol="Damage" data-i18n="rolDamage">DPS</button>
-        <button data-rol="Support" data-i18n="rolSupport">Support</button>
+    <main>
+      <div class="panel">
+        <div class="paso">
+          <h2 data-i18n="paso1">1. ¿Cómo juegas?</h2>
+          <button data-rol="" data-i18n="enEquipo">En equipo</button>
+          <span data-i18n="soloComo">Solo como:</span>
+          <button data-rol="Tank" data-i18n="rolTank">Tank</button>
+          <button data-rol="Damage" data-i18n="rolDamage">DPS</button>
+          <button data-rol="Support" data-i18n="rolSupport">Support</button>
+        </div>
+        <div class="paso">
+          <h2 data-i18n="paso2">2. Marca los héroes</h2>
+          <button data-modo="enemigos" data-i18n="enemigos">Enemigos <b>0</b>/5</button>
+          <button data-modo="equipo" data-i18n="equipo">Mi equipo <b>0</b>/5</button>
+          <button id="limpiar" data-i18n="limpiar">Limpiar</button>
+          <div id="elegidos"></div>
+          <input
+            id="buscar"
+            type="search"
+            placeholder=""
+            aria-label="Buscar héroe"
+            autocomplete="off"
+          />
+        </div>
       </div>
-      <div class="paso">
-        <h2 data-i18n="paso2">2. Marca los héroes</h2>
-        <button data-modo="enemigos" data-i18n="enemigos">Enemigos <b>0</b>/5</button>
-        <button data-modo="equipo" data-i18n="equipo">Mi equipo <b>0</b>/5</button>
-        <button id="limpiar" data-i18n="limpiar">Limpiar</button>
-        <div id="elegidos"></div>
-        <input
-          id="buscar"
-          type="search"
-          placeholder=""
-          aria-label="Buscar héroe"
-          autocomplete="off"
-        />
-      </div>
-    </div>
-    <section id="resultado" aria-live="polite"></section>
-    <section id="heroes"></section>
+      <section id="heroes"></section>
+      <section id="resultado" aria-live="polite"></section>
+    </main>
     <footer>
       <span data-i18n="hechoPor">Hecho por</span>
       <a href="https://github.com/PQNelfox01" target="_blank" rel="noopener"
