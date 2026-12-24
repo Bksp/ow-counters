@@ -26,12 +26,12 @@ const botonesModo = document.querySelectorAll("[data-modo]");
 const enemigos = new Set();
 const equipo = new Set();
 const listas = { enemigos, equipo };
-let marcando = enemigos;
 let miRol = "";
 
 // En celular se desliza entre tres páginas: equipo, estadísticas y enemigos
 const enCelular = matchMedia("(max-width: 900px)");
-let pagina = "enemigos";
+let pagina = enCelular.matches ? "equipo" : "enemigos";
+let marcando = listas[pagina];
 
 const botonesHeroe = () => document.querySelectorAll(".selector button");
 
@@ -500,8 +500,6 @@ document.fonts.ready.then(evitarScroll);
 pintarHeroes();
 mostrarVista();
 actualizar();
-// Se empieza por los enemigos: sin ellos no hay estadísticas
-if (enCelular.matches) irAPagina("enemigos", "instant");
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.
