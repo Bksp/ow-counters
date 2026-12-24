@@ -11,6 +11,7 @@
   --favor: #3ddc84;
   --contra: #ff4b3e;
   --ficha: 3.05rem;
+  --inclinacion: 8deg;
 }
 body:has([data-modo="equipo"].activo) {
   --modo: var(--equipo);
@@ -252,7 +253,7 @@ button.activo {
   z-index: -1;
   border: 2px solid transparent;
   border-radius: 4px;
-  transform: skewX(calc(var(--inclinacion, 8deg) * var(--lado, -1)));
+  transform: skewX(calc(var(--inclinacion) * var(--lado, -1)));
   transition: background 0.15s;
 }
 .alineacion:not(.activa):hover::before {
@@ -554,16 +555,26 @@ button .hexagono {
 .caja.destacada h2 {
   margin-inline: auto;
 }
-/* Forma de \_/ para encajar entre los dos equipos */
+/* Forma de \_/ con la misma inclinación que los equipos: una mitad hacia cada lado */
 .caja.destacada::before,
 .caja.destacada::after {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1.4rem) 100%, 1.4rem 100%);
-}
-.caja.destacada::before {
-  inset: 0 -0.8rem;
+  inset: 0 calc(50% - 1rem) 0 -0.5rem;
+  background: linear-gradient(
+    color-mix(in srgb, var(--color) 16%, #110a18),
+    #110a18
+  );
+  border: 2px solid var(--color);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  clip-path: none;
+  transform: skewX(var(--inclinacion));
 }
 .caja.destacada::after {
-  inset: 2px calc(2px - 0.8rem);
+  inset: 0 -0.5rem 0 calc(50% - 1rem);
+  border-right: 2px solid var(--color);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform: skewX(calc(var(--inclinacion) * -1));
 }
 
 /* Héroes en miniatura dentro de los consejos */
@@ -754,8 +765,10 @@ footer a:hover {
   }
 }
 @media (max-width: 900px) {
-  .alineacion {
+  :root {
     --inclinacion: 4deg;
+  }
+  .alineacion {
     padding: 1.1rem 0.6rem 0.7rem;
   }
   body {
