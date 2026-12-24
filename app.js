@@ -1,4 +1,3 @@
-const MAX_HEROES = 5;
 const CUPOS = { Tank: 1, Damage: 2, Support: 2 };
 
 const zonaHeroes = document.querySelector("#heroes");
@@ -181,8 +180,14 @@ botonesModo.forEach((boton) => {
 zonaHeroes.addEventListener("click", (evento) => {
   const heroe = evento.target.closest("button")?.dataset.heroe;
   if (!heroe) return;
-  if (marcando.has(heroe)) marcando.delete(heroe);
-  else if (marcando.size < MAX_HEROES) marcando.add(heroe);
+  if (marcando.has(heroe)) {
+    marcando.delete(heroe);
+  } else {
+    const rol = rolDe(heroe);
+    const delMismoRol = [...marcando].filter((h) => rolDe(h) === rol);
+    if (delMismoRol.length === CUPOS[rol]) marcando.delete(delMismoRol[0]);
+    marcando.add(heroe);
+  }
   actualizar();
 });
 
