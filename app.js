@@ -227,6 +227,12 @@ function pintarElegidos() {
 
   pintar("Rivales", "enemigos");
   pintar("Tu equipo", "equipo");
+
+  // En celular, con los 5 héroes elegidos aparece el botón para volver a las estadísticas
+  for (const grupo of ["equipo", "enemigos"]) {
+    const volver = paginas.querySelector(`[data-pagina=${grupo}] .volver`);
+    volver.hidden = !enCelular.matches || listas[grupo].size < 5;
+  }
   paginas.querySelector("[data-pagina=equipo]").hidden = miRol !== "";
 }
 
@@ -419,7 +425,7 @@ function leerPagina() {
 }
 
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
-resultado.addEventListener("click", ({ target }) => {
+paginas.addEventListener("click", ({ target }) => {
   const destino = target.closest("[data-ir]")?.dataset.ir;
   if (destino) irAPagina(destino);
 });
