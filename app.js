@@ -30,8 +30,9 @@ let miRol = "";
 
 // En celular se desliza entre tres páginas: equipo, estadísticas y enemigos
 const enCelular = matchMedia("(max-width: 900px)");
-let pagina = enCelular.matches ? "equipo" : "enemigos";
-let marcando = listas[pagina];
+// En celular se empieza en estadísticas, con tu equipo a un lado y los rivales al otro
+let pagina = enCelular.matches ? "estadisticas" : "enemigos";
+let marcando = enCelular.matches ? equipo : enemigos;
 
 const botonesHeroe = () => document.querySelectorAll(".selector button");
 
@@ -97,7 +98,16 @@ const minisConPuntaje = (heroes) =>
 const filaMinis = (inicio, contenido) =>
   `<div class="enfrentamiento">${inicio}<div class="minis">${contenido}</div></div>`;
 
-const aviso = (texto) => `<p class="aviso">${texto}</p>`;
+const aviso = (texto, botones = "") =>
+  `<div class="aviso"><p>${texto}</p>${botones}</div>`;
+
+// En celular, con los equipos sin completar, el aviso lleva a las páginas de los lados
+function botonesIr() {
+  const ir = (pagina, texto) =>
+    `<button data-ir="${pagina}">${texto}</button>`;
+  const conEquipo = !miRol && !equipo.size;
+  return `<div class="ir">${conEquipo ? ir("equipo", "‹ Mi equipo") : ""}${ir("enemigos", "Rivales ›")}</div>`;
+}
 
 const caja = (titulo, contenido, clase = "") =>
   `<div class="caja ${clase}"><h2>${titulo}</h2>${contenido}</div>`;
@@ -280,11 +290,12 @@ function equipoRecomendado() {
 function pintarResultado() {
   if (!enemigos.size) {
     recomendado.innerHTML = "";
-    resultado.innerHTML = aviso(
-      equipo.size
-        ? "Ahora marca al equipo enemigo."
-        : "Marca un enemigo para ver sus counters.",
-    );
+    const texto = equipo.size
+      ? "Ahora marca al equipo enemigo."
+      : enCelular.matches
+        ? "Desliza para marcar los equipos."
+        : "Marca un enemigo para ver sus counters.";
+    resultado.innerHTML = aviso(texto, enCelular.matches ? botonesIr() : "");
     return;
   }
 
@@ -338,7 +349,7 @@ botonesRol.forEach((boton) => {
     // Jugando solo desaparece la página de tu equipo
     if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
-    if (enCelular.matches) irAPagina(pagina, "instant");
+    centrarPagina();
   });
 });
 
@@ -358,12 +369,49 @@ function irAPagina(nombre, behavior = "auto") {
   paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft, behavior });
 }
 
+// Carrusel: la página a la vista queda siempre al medio, con una vecina a cada lado.
+// Así de Rivales se sigue a Mi equipo y al revés, sin fin. Jugando solo hay dos páginas y no gira.
+const ORDEN = ["equipo", "estadisticas", "enemigos"];
+const paginaDe = (nombre) => paginas.querySelector(`[data-pagina=${nombre}]`);
+
+function centrarPagina() {
+  if (!enCelular.matches) return;
+  const visibles = ORDEN.filter((nombre) => !paginaDe(nombre).hidden);
+  if (visibles.length < 3) {
+    ORDEN.forEach((nombre) => (paginaDe(nombre).style.order = ""));
+    irAPagina(pagina, "instant");
+    return;
+  }
+  const i = visibles.indexOf(pagina);
+  [visibles[(i + 2) % 3], pagina, visibles[(i + 1) % 3]].forEach(
+    (nombre, lugar) => (paginaDe(nombre).style.order = lugar),
+  );
+  paginas.scrollTo({ left: paginas.clientWidth, behavior: "instant" });
+}
+
+// Se recentra cuando el deslizamiento terminó y el dedo ya no está en la pantalla
+let tocando = false;
+let esperaCentrar;
+paginas.addEventListener("touchstart", () => (tocando = true), { passive: true });
+paginas.addEventListener("touchend", () => (tocando = false), { passive: true });
+function centrarAlDetenerse() {
+  clearTimeout(esperaCentrar);
+  esperaCentrar = setTimeout(() => {
+    const quieto = paginas.scrollLeft % paginas.clientWidth;
+    const enSuSitio = quieto < 1 || paginas.clientWidth - quieto < 1;
+    if (tocando || !enSuSitio) centrarAlDetenerse();
+    else centrarPagina();
+  }, 150);
+}
+
 // La página a la vista decide a qué equipo se marcan los héroes
 function leerPagina() {
   if (!enCelular.matches) return;
-  const visibles = paginas.querySelectorAll(".pagina:not([hidden])");
-  const actual = Math.round(paginas.scrollLeft / paginas.clientWidth);
-  const nombre = visibles[actual]?.dataset.pagina;
+  centrarAlDetenerse();
+  const mitad = paginas.clientWidth / 2;
+  const nombre = [...paginas.querySelectorAll(".pagina:not([hidden])")].find(
+    (p) => Math.abs(p.offsetLeft - paginas.offsetLeft - paginas.scrollLeft) < mitad,
+  )?.dataset.pagina;
   if (!nombre || nombre === pagina) return;
   pagina = nombre;
   marcando = listas[pagina] || marcando;
@@ -371,11 +419,36 @@ function leerPagina() {
 }
 
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
+resultado.addEventListener("click", ({ target }) => {
+  const destino = target.closest("[data-ir]")?.dataset.ir;
+  if (destino) irAPagina(destino);
+});
+
+// Con los equipos vacíos, las páginas se asoman cada tanto para mostrar que se puede deslizar
+const sinAnimaciones = matchMedia("(prefers-reduced-motion: reduce)");
+let ultimoToque = 0;
+paginas.addEventListener("touchstart", () => (ultimoToque = Date.now()), {
+  passive: true,
+});
+paginas.addEventListener("animationend", () =>
+  paginas.classList.remove("insinuar"),
+);
+function insinuarPaginas() {
+  const quieto = Date.now() - ultimoToque > 4000;
+  const vacios = !enemigos.size && !equipo.size;
+  if (!viendoEstadisticas() || !vacios || !quieto) return;
+  if (document.hidden || sinAnimaciones.matches) return;
+  paginas.classList.remove("insinuar");
+  void paginas.offsetWidth; // reinicia la animación
+  paginas.classList.add("insinuar");
+}
+setTimeout(insinuarPaginas, 1200);
+setInterval(insinuarPaginas, 5000);
 paginas.addEventListener("scroll", leerPagina, { passive: true });
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
-  if (enCelular.matches) irAPagina(pagina, "instant");
+  centrarPagina();
 });
 
 function alternarHeroe(heroe, lista) {
@@ -500,6 +573,7 @@ document.fonts.ready.then(evitarScroll);
 pintarHeroes();
 mostrarVista();
 actualizar();
+centrarPagina();
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.

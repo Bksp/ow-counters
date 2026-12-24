@@ -591,6 +591,8 @@ button .hexagono {
 }
 .aviso {
   grid-column: 1 / -1;
+}
+.aviso p {
   margin: 0;
   color: #b9a9c9;
   font-size: 1.3rem;
@@ -1102,6 +1104,62 @@ footer a:hover {
   #paginas {
     scroll-behavior: smooth;
   }
+}
+/* Botones del aviso hacia las páginas de los lados */
+.ir {
+  display: flex;
+  justify-content: center;
+  gap: 1.4rem;
+  margin-top: 1.2rem;
+}
+.ir button {
+  --color: var(--enemigo);
+  position: relative;
+  isolation: isolate;
+  height: 2.6rem;
+  padding: 0 1.2rem;
+  background: none;
+  border: 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ir [data-ir="equipo"] {
+  --color: var(--equipo);
+}
+.ir button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color) 18%, transparent);
+  border: 2px solid var(--color);
+  border-radius: 3px;
+  box-shadow: 0 0 12px -2px var(--color);
+  transform: skewX(-14deg);
+}
+/* Las páginas se mueven un poco a cada lado y asoman el borde de las vecinas */
+@keyframes insinuar {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(2rem);
+  }
+  60% {
+    transform: translateX(-2rem);
+  }
+  85% {
+    transform: translateX(0.4rem);
+  }
+}
+/* Sin imán mientras dura, para que el scroll no siga a las páginas */
+#paginas.insinuar {
+  scroll-snap-type: none;
+}
+#paginas.insinuar > .pagina {
+  animation: insinuar 1.4s ease-in-out;
 }
 /* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
 @media (max-width: 900px) and (max-height: 500px) {
