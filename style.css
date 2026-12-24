@@ -601,6 +601,7 @@ button .hexagono {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  min-height: 4.2rem;
   margin: 0 0.5rem;
   padding: 0.1rem 0.6rem;
 }
@@ -726,6 +727,25 @@ footer a:hover {
   text-shadow: 0 0 8px var(--enemigo);
 }
 
+/* "Tu equipo": héroe, estado y opciones en columnas compartidas por todas las filas */
+@media (min-width: 901px) {
+  .caja.propia {
+    display: grid;
+    grid-template-columns: auto auto minmax(15.5rem, 1fr);
+    column-gap: 0.7rem;
+  }
+  .propia > * {
+    grid-column: 1 / -1;
+  }
+  .propia .enfrentamiento {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+  .propia .enfrentamiento > .minis {
+    display: contents;
+  }
+}
+
 /* Sin espacio para los tres roles en línea: uno debajo del otro */
 @media (max-width: 1100px) {
   html {
@@ -765,6 +785,9 @@ footer a:hover {
   }
 }
 @media (max-width: 900px) {
+  .minis .minis {
+    flex-basis: 100%;
+  }
   :root {
     --inclinacion: 4deg;
   }
