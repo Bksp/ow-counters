@@ -498,3 +498,19 @@ document.fonts.ready.then(evitarScroll);
 pintarHeroes();
 mostrarVista();
 actualizar();
+
+// Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
+// Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.
+async function buscarCambios() {
+  const leer = (archivo, cache) =>
+    fetch(archivo, { cache }).then((respuesta) => respuesta.text());
+  const archivos = [location.pathname, "style.css", "counters.js", "app.js"];
+  const cambios = await Promise.all(
+    archivos.map(async (archivo) => {
+      const guardado = await leer(archivo, "force-cache");
+      return guardado !== (await leer(archivo, "no-cache"));
+    }),
+  );
+  if (cambios.includes(true) && !enemigos.size && !equipo.size) location.reload();
+}
+buscarCambios().catch(() => {});
