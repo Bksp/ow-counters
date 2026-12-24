@@ -1,0 +1,6 @@
+body { margin: 0 auto; max-width: 900px; padding: 1rem; background: #1d2433; color: #eef1f7; font-family: "Bahnschrift", "Segoe UI", sans-serif; }
+h1 { margin-bottom: 0; }
+button { font: inherit; padding: .4rem .7rem; border: 2px solid #46516b; border-radius: 4px; background: #2a3348; color: inherit; cursor: pointer; }
+button.activo { background: #f4942a; border-color: #f4942a; color: #1d2433; }
+.grupo { display: flex; flex-wrap: wrap; gap: .4rem; }
+#resultado { border-left: 4px solid #f4942a; padding-left: 1rem; margin: 1rem 0; }
