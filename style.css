@@ -522,13 +522,19 @@ button .hexagono {
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
 }
-#resultado:empty::before {
-  content: "Marca un enemigo para ver sus counters.";
-  text-align: center;
-  color: #b9a9c9;
+/* Avisos: siempre en el centro del espacio libre */
+#resultado:has(.aviso) {
+  flex: 1;
+  align-items: center;
 }
-#resultado p {
-  margin: 0.3rem 0;
+.aviso {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #b9a9c9;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
 }
 /* Tarjeta con dos esquinas cortadas: ::before es el borde y ::after el fondo */
 .caja {

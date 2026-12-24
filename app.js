@@ -77,6 +77,8 @@ const minisConPuntaje = (heroes) =>
 const filaMinis = (inicio, contenido) =>
   `<div class="enfrentamiento">${inicio}<div class="minis">${contenido}</div></div>`;
 
+const aviso = (texto) => `<p class="aviso">${texto}</p>`;
+
 const caja = (titulo, contenido, clase = "") =>
   `<div class="caja ${clase}"><h2>${titulo}</h2>${contenido}</div>`;
 
@@ -244,9 +246,11 @@ function equipoRecomendado() {
 function pintarResultado() {
   if (!enemigos.size) {
     recomendado.innerHTML = "";
-    resultado.innerHTML = equipo.size
-      ? "<p>Ahora marca al equipo enemigo.</p>"
-      : "";
+    resultado.innerHTML = aviso(
+      equipo.size
+        ? "Ahora marca al equipo enemigo."
+        : "Marca un enemigo para ver sus counters.",
+    );
     return;
   }
 
