@@ -8,7 +8,11 @@
 </head>
 <body>
   <h1>¿Contra quién juegan?</h1>
-  <p>Marca hasta 5 héroes enemigos. <button id="limpiar">Limpiar</button></p>
+  <p>Marcando:
+    <button data-modo="enemigos">Enemigos <b>0</b>/5</button>
+    <button data-modo="equipo">Mi equipo <b>0</b>/5</button>
+    <button id="limpiar">Limpiar</button>
+  </p>
   <section id="resultado" aria-live="polite"></section>
   <section id="heroes"></section>
   <script src="counters.js"></script>

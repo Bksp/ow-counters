@@ -1,8 +1,68 @@
-body { margin: 0 auto; max-width: 900px; padding: 1rem; background: #1d2433; color: #eef1f7; font-family: "Bahnschrift", "Segoe UI", sans-serif; }
-h1 { margin-bottom: 0; }
-button { font: inherit; padding: .4rem .7rem; border: 2px solid #46516b; border-radius: 4px; background: #2a3348; color: inherit; cursor: pointer; }
-button.activo { background: #f4942a; border-color: #f4942a; color: #1d2433; }
-.grupo { display: flex; flex-wrap: wrap; gap: .4rem; }
-#resultado { border-left: 4px solid #f4942a; padding-left: 1rem; margin: 1rem 0; }
-.grupo button { display: flex; flex-direction: column; align-items: center; }
-.grupo img { width: 64px; height: 64px; object-fit: cover; }
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap");
+
+:root { --rosa: #ff3d9a; --cian: #29e7ff; --lima: #c6ff3d; --panel: #171233; --borde: #3b2f6e; --modo: var(--rosa); }
+body:has([data-modo="equipo"].activo) { --modo: var(--cian); }
+
+* { box-sizing: border-box; }
+body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 1.2rem;
+  max-width: 1500px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: .7rem;
+  color: #f2f0ff;
+  font-family: "Chakra Petch", "Bahnschrift", sans-serif;
+}
+html { background: #0c0820; }
+
+h1 { grid-column: 1; margin: 0; font-size: 1.6rem; text-shadow: 0 0 6px var(--modo), 0 0 18px var(--modo); }
+body > p { grid-column: 1; margin: .4rem 0; }
+h2 { font-size: 1rem; margin: .4rem 0 .25rem; color: var(--cian); }
+
+button {
+  font: inherit;
+  padding: .35rem .7rem;
+  border: 2px solid var(--borde);
+  border-radius: 6px;
+  background: var(--panel);
+  color: inherit;
+  cursor: pointer;
+}
+button:hover, button:focus-visible { border-color: var(--modo); }
+button.activo { border-color: var(--modo); box-shadow: 0 0 10px var(--modo), inset 0 0 10px var(--modo); }
+
+#heroes { grid-column: 1; grid-row: 3; }
+.grupo { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .3rem; }
+.grupo button { display: flex; flex-direction: column; align-items: center; padding: .15rem 0; font-size: .7rem; line-height: 1.2; }
+.grupo img { width: clamp(36px, 6vh, 60px); height: clamp(36px, 6vh, 60px); object-fit: cover; }
+
+#resultado {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: start;
+  position: sticky;
+  top: .7rem;
+  max-height: calc(100vh - 1.4rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .7rem;
+  padding: .3rem;
+  line-height: 1.35;
+}
+#resultado:empty::before { content: "Marca un enemigo para ver sus counters."; }
+#resultado p { margin: .35rem 0; }
+.caja { flex-shrink: 0; background: var(--panel); border: 2px solid var(--rosa); border-radius: 8px; padding: .4rem .7rem; }
+.caja h2 { margin-top: 0; color: var(--rosa); }
+.caja:nth-child(2):not(:last-child) { border-color: var(--cian); }
+.caja:nth-child(2):not(:last-child) h2 { color: var(--cian); }
+.caja:last-child { order: -1; border-color: var(--lima); box-shadow: 0 0 12px #c6ff3d66; }
+.caja:last-child h2 { color: var(--lima); }
+
+@media (max-width: 900px) {
+  body { display: block; }
+  #resultado { position: static; max-height: none; margin: .7rem 0; }
+}

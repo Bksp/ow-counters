@@ -1,54 +1,111 @@
 const enemigos = new Set();
+const equipo = new Set();
+let marcando = enemigos;
 // "Soldier: 76" -> "soldier-76", "Lúcio" -> "lucio"
-const archivo = h => h.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-  .toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const archivo = (h) =>
+  h
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
 const zonaHeroes = document.querySelector("#heroes");
 const resultado = document.querySelector("#resultado");
 
 for (const [rol, lista] of Object.entries(HEROES)) {
-  zonaHeroes.insertAdjacentHTML("beforeend", `<h2>${rol}</h2><div class="grupo">${
-    lista.map(h => `<button data-heroe="${h}" aria-pressed="false" title="${h}"><img src="img/${archivo(h)}.png" alt="" onerror="this.remove()"><span>${h}</span></button>`).join("")
-  }</div>`);
+  zonaHeroes.insertAdjacentHTML(
+    "beforeend",
+    `<h2>${rol}</h2><div class="grupo">${lista
+      .map(
+        (h) =>
+          `<button data-heroe="${h}" aria-pressed="false" title="${h}"><img src="img/${archivo(h)}.png" alt="" onerror="this.remove()"><span>${h}</span></button>`,
+      )
+      .join("")}</div>`,
+  );
 }
 
-zonaHeroes.addEventListener("click", e => {
+const rolDe = (h) => Object.keys(HEROES).find((rol) => HEROES[rol].includes(h));
+const countersDe = (h) => COUNTERS[h] || [];
+// Suma a cuántos enemigos countera y resta cuántos lo counterean
+const puntaje = (h) =>
+  [...enemigos].filter((e) => countersDe(e).includes(h)).length -
+  countersDe(h).filter((c) => enemigos.has(c)).length;
+const ordenar = (lista) =>
+  [...lista].sort(
+    (a, b) => puntaje(b) - puntaje(a) || equipo.has(b) - equipo.has(a),
+  );
+const conPuntos = (h) => `${h} (${puntaje(h) > 0 ? "+" : ""}${puntaje(h)})`;
+// Envuelve cada sección de consejos en un recuadro
+const caja = (titulo, contenido) =>
+  `<div class="caja"><h2>${titulo}</h2>${contenido}</div>`;
+
+zonaHeroes.addEventListener("click", (e) => {
   const heroe = e.target.closest("button")?.dataset.heroe;
   if (!heroe) return;
-  if (enemigos.has(heroe)) enemigos.delete(heroe);
-  else if (enemigos.size < 5) enemigos.add(heroe);
+  if (marcando.has(heroe)) marcando.delete(heroe);
+  else if (marcando.size < 5) marcando.add(heroe);
   actualizar();
 });
 
+for (const boton of document.querySelectorAll("[data-modo]")) {
+  boton.addEventListener("click", () => {
+    marcando = boton.dataset.modo === "equipo" ? equipo : enemigos;
+    actualizar();
+  });
+}
+
 document.querySelector("#limpiar").addEventListener("click", () => {
   enemigos.clear();
+  equipo.clear();
   actualizar();
 });
 
 function actualizar() {
+  for (const boton of document.querySelectorAll("[data-modo]")) {
+    const lista = boton.dataset.modo === "equipo" ? equipo : enemigos;
+    boton.classList.toggle("activo", lista === marcando);
+    boton.querySelector("b").textContent = lista.size;
+  }
   for (const boton of zonaHeroes.querySelectorAll("button")) {
-    const activo = enemigos.has(boton.dataset.heroe);
+    const activo = marcando.has(boton.dataset.heroe);
     boton.classList.toggle("activo", activo);
     boton.setAttribute("aria-pressed", activo);
   }
-  if (!enemigos.size) { resultado.innerHTML = ""; return; }
+  if (!enemigos.size) {
+    resultado.innerHTML = equipo.size
+      ? "<p>Ahora marca al equipo enemigo.</p>"
+      : "";
+    return;
+  }
 
-  // Counter individual
-  let html = "<h2>Uno por uno</h2>";
-  const puntos = {};
+  let individual = "";
   for (const enemigo of enemigos) {
-    const lista = COUNTERS[enemigo] || [];
-    html += `<p><b>${enemigo}:</b> ${lista.join(", ") || "sin datos todavía"}</p>`;
-    for (const h of lista) puntos[h] = (puntos[h] || 0) + 1;
+    individual += `<p><b>${enemigo}:</b> ${countersDe(enemigo).join(", ") || "sin datos"}</p>`;
   }
 
-  // Counter en equipo: gana el que countera a más enemigos
-  html += "<h2>Contra el equipo</h2>";
-  for (const [rol, lista] of Object.entries(HEROES)) {
-    const mejores = lista.filter(h => puntos[h])
-      .sort((a, b) => puntos[b] - puntos[a])
-      .slice(0, 3)
-      .map(h => `${h} (${puntos[h]})`);
-    html += `<p><b>${rol}:</b> ${mejores.join(", ") || "sin sugerencia"}</p>`;
+  let mios = "";
+  for (const mio of equipo) {
+    const amenazas = countersDe(mio).filter((c) => enemigos.has(c));
+    const cambios = ordenar(HEROES[rolDe(mio)])
+      .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(mio))
+      .slice(0, 3);
+    mios += `<p><b>${conPuntos(mio)}:</b> ${
+      amenazas.length
+        ? `lo counterea ${amenazas.join(", ")}.`
+        : "sin counters al frente."
+    } ${cambios.length ? `Opciones: ${cambios.map(conPuntos).join(", ")}` : "Puede quedarse."}</p>`;
   }
-  resultado.innerHTML = html;
+
+  let recomendado = "";
+  const cupos = { Tank: 1, Damage: 2, Support: 2 };
+  for (const [rol, cantidad] of Object.entries(cupos)) {
+    const elegidos = ordenar(HEROES[rol]).slice(0, cantidad);
+    recomendado += `<p><b>${rol}:</b> ${elegidos.map(conPuntos).join(", ")}</p>`;
+  }
+
+  resultado.innerHTML =
+    caja("Contra cada enemigo", individual) +
+    (equipo.size ? caja("Tu equipo, uno por uno", mios) : "") +
+    caja("Equipo recomendado", recomendado);
 }
+
+actualizar();
