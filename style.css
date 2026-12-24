@@ -958,6 +958,8 @@ footer a:hover {
   }
   /* El scroll se detiene en cada rol y abajo asoma el título del siguiente */
   .rol {
+    display: flex;
+    flex-direction: column;
     flex-shrink: 0;
     width: 100%;
     min-height: calc(100% - 2.6rem);
@@ -968,12 +970,19 @@ footer a:hover {
   .rol:last-child {
     min-height: 100%;
   }
+  /* Los héroes van al centro del espacio que deja el título */
+  .rol h2 + .fila {
+    margin-top: auto;
+  }
+  .fila:last-child {
+    margin-bottom: auto;
+  }
   .rol h2 {
     position: sticky;
     top: 0;
     z-index: 3;
-    width: 100%;
-    margin: 0;
+    width: auto;
+    margin: 0 -1rem;
     padding: 0.35rem 0;
     border-radius: 0;
     text-align: center;
