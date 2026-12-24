@@ -424,26 +424,32 @@ resultado.addEventListener("click", ({ target }) => {
   if (destino) irAPagina(destino);
 });
 
-// Con los equipos vacíos, las páginas se asoman cada tanto para mostrar que se puede deslizar
+// Al abrir, con los equipos vacíos, las páginas se asoman cada tanto para mostrar que se
+// puede deslizar. Apenas la persona toca, desliza o usa la rueda, no vuelve a aparecer.
 const sinAnimaciones = matchMedia("(prefers-reduced-motion: reduce)");
-let ultimoToque = 0;
-paginas.addEventListener("touchstart", () => (ultimoToque = Date.now()), {
-  passive: true,
-});
+let yaInteractuo = false;
+for (const evento of ["pointerdown", "touchstart", "wheel", "keydown"]) {
+  addEventListener(
+    evento,
+    () => {
+      yaInteractuo = true;
+      paginas.classList.remove("insinuar");
+    },
+    { capture: true, passive: true },
+  );
+}
 paginas.addEventListener("animationend", () =>
   paginas.classList.remove("insinuar"),
 );
-function insinuarPaginas() {
-  const quieto = Date.now() - ultimoToque > 4000;
+const pistaDeslizar = setInterval(() => {
+  if (yaInteractuo) return clearInterval(pistaDeslizar);
   const vacios = !enemigos.size && !equipo.size;
-  if (!viendoEstadisticas() || !vacios || !quieto) return;
+  if (!viendoEstadisticas() || !vacios) return;
   if (document.hidden || sinAnimaciones.matches) return;
   paginas.classList.remove("insinuar");
   void paginas.offsetWidth; // reinicia la animación
   paginas.classList.add("insinuar");
-}
-setTimeout(insinuarPaginas, 1200);
-setInterval(insinuarPaginas, 5000);
+}, 4000);
 paginas.addEventListener("scroll", leerPagina, { passive: true });
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";

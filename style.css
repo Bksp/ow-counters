@@ -934,6 +934,15 @@ footer a:hover {
   [data-pagina="equipo"] {
     --modo: var(--equipo);
   }
+  /* Barras de scroll finas, del color de cada página */
+  .pagina,
+  .selector {
+    scrollbar-width: thin;
+    scrollbar-color: var(--modo) transparent;
+  }
+  [data-pagina="estadisticas"] {
+    scrollbar-color: var(--destacado) transparent;
+  }
   .alineacion {
     flex-shrink: 0;
     align-self: stretch;
