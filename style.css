@@ -269,6 +269,9 @@ footer {
 }
 #ver-estadisticas,
 #desplegar,
+#pantalla-completa,
+:root:not(:fullscreen) .salir,
+:fullscreen .entrar,
 .selector[data-selector="equipo"] {
   display: none;
 }
@@ -993,13 +996,13 @@ footer a:hover {
 
   .barra {
     position: relative;
-    gap: 0.45rem 0.8rem;
+    gap: 0.45rem 0.4rem;
     margin: 0;
     padding: 0.6rem 1rem;
   }
   .barra h1 {
     flex: 1;
-    font-size: min(1.5rem, 5.6vw);
+    font-size: min(1.5rem, 4.5vw);
     white-space: nowrap;
   }
   .barra button,
@@ -1020,9 +1023,10 @@ footer a:hover {
   .barra.contraida > :is(.segmento, .buscador) {
     display: none;
   }
+  #pantalla-completa,
   #desplegar {
     display: block;
-    padding: 0 0.9rem;
+    padding: 0 0.7rem;
   }
   #desplegar .icono {
     transition: transform 0.15s;
@@ -1031,7 +1035,7 @@ footer a:hover {
     transform: rotate(180deg);
   }
   #limpiar {
-    padding: 0 0.9rem;
+    padding: 0 0.7rem;
   }
   /* La línea de la barra indica la página, también con las pestañas ocultas */
   .barra::after {
@@ -1047,6 +1051,7 @@ footer a:hover {
     transform: translateX(200%);
   }
   /* Título y botones, búsqueda, cómo juegas y, junto a las páginas, sus pestañas */
+  #pantalla-completa,
   #desplegar,
   #limpiar {
     order: 1;
@@ -1107,6 +1112,7 @@ footer a:hover {
   .buscador {
     flex: 1 1 40%;
   }
+  #pantalla-completa,
   #desplegar,
   #limpiar {
     order: 2;

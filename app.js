@@ -442,6 +442,22 @@ paginas.addEventListener("click", (evento) => {
   actualizar();
 });
 
+// Pantalla completa, solo en celular. Donde no se puede (Safari en iPhone) no aparece.
+const pantallaCompleta = document.querySelector("#pantalla-completa");
+pantallaCompleta.hidden = !document.fullscreenEnabled;
+pantallaCompleta.addEventListener("click", () => {
+  const cambio = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+  cambio.catch(() => {});
+});
+document.addEventListener("fullscreenchange", () => {
+  pantallaCompleta.setAttribute(
+    "aria-label",
+    document.fullscreenElement ? "Salir de pantalla completa" : "Pantalla completa",
+  );
+});
+
 // En celular la barra se contrae para dejar más espacio a las páginas
 const desplegar = document.querySelector("#desplegar");
 desplegar.addEventListener("click", () => {
