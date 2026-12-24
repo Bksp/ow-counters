@@ -327,13 +327,37 @@ zonaHeroes.addEventListener("click", (evento) => {
   actualizar();
 });
 
-for (const evento of ["mouseover", "focusin"]) {
-  zonaHeroes.addEventListener(evento, ({ target }) => {
-    const heroe = target.closest("button")?.dataset.heroe;
-    if (heroe) mostrarVista(heroe);
+// En el selector: verde a quienes les gana el héroe señalado, rojo a sus counters
+function compararEnSelector(heroe) {
+  zonaHeroes.classList.toggle("comparando", Boolean(heroe));
+  zonaHeroes.querySelectorAll("button").forEach((boton) => {
+    const otro = boton.dataset.heroe;
+    boton.classList.toggle("mirado", otro === heroe);
+    boton.classList.toggle("gana", countersDe(otro).includes(heroe));
+    boton.classList.toggle("pierde", countersDe(heroe).includes(otro));
   });
 }
-zonaHeroes.addEventListener("mouseleave", () => mostrarVista());
+
+function mirarHeroe(heroe) {
+  mostrarVista(heroe);
+  compararEnSelector(heroe);
+}
+
+// En pantallas táctiles no se compara: el resaltado quedaría fijo tras cada toque
+const hayMouse = matchMedia("(hover: hover)");
+
+for (const evento of ["mouseover", "focusin"]) {
+  zonaHeroes.addEventListener(evento, ({ target }) => {
+    const boton = target.closest("button");
+    if (!boton) return;
+    const { heroe } = boton.dataset;
+    if (hayMouse.matches || boton.matches(":focus-visible")) mirarHeroe(heroe);
+    else mostrarVista(heroe);
+  });
+}
+for (const evento of ["mouseleave", "focusout"]) {
+  zonaHeroes.addEventListener(evento, () => mirarHeroe());
+}
 
 // Clic en una alineación: pasa a armar ese equipo. Si ya se estaba armando, quita al héroe.
 elegidos.addEventListener("click", (evento) => {

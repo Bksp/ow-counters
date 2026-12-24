@@ -457,7 +457,9 @@ button .hexagono {
   background: linear-gradient(#6b5b7c, #2a1b38);
   border: 2px solid #cfc6da;
   border-radius: 4px;
-  transition: transform 0.1s;
+  transition:
+    transform 0.1s,
+    opacity 0.15s;
 }
 .fichas img {
   display: block;
@@ -488,6 +490,27 @@ button .hexagono {
 }
 .fichas button.apagado {
   opacity: 0.25;
+}
+/* Al señalar un héroe: verde a quienes les gana, rojo sus counters */
+.comparando .fichas button:not(.mirado, .gana, .pierde) {
+  opacity: 0.3;
+}
+.comparando .fichas button.gana,
+.comparando .fichas button.pierde {
+  --duelo: var(--favor);
+  z-index: 1;
+  border-color: var(--duelo);
+  box-shadow: 0 0 12px 2px var(--duelo);
+}
+.comparando .fichas button.pierde {
+  --duelo: var(--contra);
+}
+/* Se counterean entre ellos: mitad y mitad */
+.comparando .fichas button.gana.pierde {
+  border-color: var(--favor) var(--contra) var(--contra) var(--favor);
+  box-shadow:
+    -4px 0 10px var(--favor),
+    4px 0 10px var(--contra);
 }
 .fichas button:hover,
 .fichas button:focus-visible {
