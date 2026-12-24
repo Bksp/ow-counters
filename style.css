@@ -237,7 +237,7 @@ button.activo {
 .alineacion {
   position: relative;
   isolation: isolate;
-  padding: 0 1.4rem 0.4rem;
+  padding: 1.1rem 1.4rem 0.7rem;
   cursor: pointer;
 }
 /* Los rivales van en espejo, de cara a tu equipo */
@@ -262,6 +262,13 @@ button.activo {
   border-color: var(--color);
   box-shadow: 0 0 18px -4px var(--color);
 }
+/* Sin textos de counters, los hexágonos van centrados en el recuadro */
+.alineacion:not(:has(small)) {
+  align-content: center;
+}
+div.puesto {
+  color: color-mix(in srgb, var(--color) 65%, #0a050d);
+}
 .alineacion.activa .puesto:not(button) {
   cursor: default;
 }
@@ -279,9 +286,11 @@ button.activo {
 }
 /* Los títulos van montados sobre el borde superior */
 .alineacion h2 {
-  grid-column: 1 / -1;
-  justify-self: center;
-  margin: -0.8rem 0 0.35rem;
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
 }
 .favor {
   --marco: var(--favor);
@@ -305,7 +314,6 @@ small.contra,
   flex-direction: column;
   align-items: center;
   gap: 0.2rem;
-  min-height: 6.5rem;
   padding: 0 0.1rem;
   color: inherit;
   background: none;
@@ -739,7 +747,7 @@ footer a:hover {
 @media (max-width: 900px) {
   .alineacion {
     --inclinacion: 4deg;
-    padding: 0 0.6rem 0.5rem;
+    padding: 1.1rem 0.6rem 0.7rem;
   }
   body {
     padding: 0 1rem 1rem;
