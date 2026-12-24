@@ -440,6 +440,9 @@ button .hexagono {
 }
 
 /* Selector de héroes, como el del juego */
+.puntos-rol {
+  display: none;
+}
 .selector {
   position: sticky;
   bottom: 0;
@@ -935,8 +938,7 @@ footer a:hover {
     --modo: var(--equipo);
   }
   /* Barras de scroll finas, del color de cada página */
-  .pagina,
-  .selector {
+  .pagina {
     scrollbar-width: thin;
     scrollbar-color: var(--modo) transparent;
   }
@@ -962,32 +964,77 @@ footer a:hover {
     padding-bottom: 0;
     overflow: hidden;
   }
+  /* Sin "tirar para recargar": deslizar hacia abajo cambia de rol */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
   .pagina .selector {
+    position: relative;
     flex: 1;
     min-height: 0;
     padding-block: 0;
-    overflow: hidden auto;
-    overscroll-behavior-y: contain;
-    scroll-snap-type: y mandatory;
+    overflow: hidden;
   }
-  /* El scroll se detiene en cada rol y abajo asoma el título del siguiente */
+  /* Un rol a la vez; si no cabe, se recorre por dentro sin barra */
   .rol {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding-bottom: 0.8rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .rol.visible {
+    display: flex;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rol.desde-abajo {
+      animation: desde-abajo 0.25s ease-out;
+    }
+    .rol.desde-arriba {
+      animation: desde-arriba 0.25s ease-out;
+    }
+  }
+  /* Tres puntos para saber en qué rol se está: a la izquierda en tu equipo, a la derecha en rivales */
+  .puntos-rol {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 4;
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
-    width: 100%;
-    min-height: calc(100% - 2.6rem);
-    padding-bottom: 0.8rem;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    translate: 0 -50%;
   }
-  .rol:last-child,
-  .rol.ultimo {
-    min-height: 100%;
+  [data-selector="enemigos"] .puntos-rol {
+    right: 0;
+    left: auto;
   }
-  /* Con los roles girando, el último a la vista es el que va marcado */
-  .selector:has(.ultimo) .rol:not(.ultimo) {
-    min-height: calc(100% - 2.6rem);
+  .puntos-rol button {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .puntos-rol span {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: #ffffff40;
+    border-radius: 50%;
+    transition:
+      height 0.2s,
+      background 0.2s;
+  }
+  .puntos-rol .actual span {
+    height: 1.2rem;
+    background: var(--modo);
+    border-radius: 0.25rem;
+    box-shadow: 0 0 8px var(--modo);
   }
   /* Los héroes van al centro del espacio que deja el título */
   .rol h2 + .fila {
@@ -1297,5 +1344,17 @@ footer a:hover {
 @media (max-width: 430px) {
   .alineacion {
     height: 8.6rem;
+  }
+}
+@keyframes desde-abajo {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+@keyframes desde-arriba {
+  from {
+    opacity: 0;
+    translate: 0 -2rem;
   }
 }

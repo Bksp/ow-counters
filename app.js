@@ -34,7 +34,7 @@ const enCelular = matchMedia("(max-width: 900px)");
 let pagina = enCelular.matches ? "estadisticas" : "enemigos";
 let marcando = enCelular.matches ? equipo : enemigos;
 
-const botonesHeroe = () => document.querySelectorAll(".selector button");
+const botonesHeroe = () => document.querySelectorAll(".selector .rol button");
 
 // En celular cada equipo tiene su propio selector; en escritorio hay uno para ambos
 const listaDe = (selector) =>
@@ -136,7 +136,16 @@ function pintarHeroes() {
         </div>`;
     })
     .join("");
-  selectores.forEach((selector) => (selector.innerHTML = html));
+  const puntos = Object.keys(SUBROLES)
+    .map(
+      (rol, i) =>
+        `<button data-numero="${i}" aria-label="Ver ${rol}"><span></span></button>`,
+    )
+    .join("");
+  selectores.forEach((selector) => {
+    selector.innerHTML = `${html}<div class="puntos-rol">${puntos}</div>`;
+    mostrarRol(selector, 0);
+  });
 }
 
 function mostrarVista(heroe) {
@@ -163,7 +172,7 @@ function pintarControles() {
 
   selectores.forEach((selector) => {
     const lista = listaDe(selector);
-    selector.querySelectorAll("button").forEach((boton) => {
+    selector.querySelectorAll(".rol button").forEach((boton) => {
       const activo = lista.has(boton.dataset.heroe);
       boton.classList.toggle("activo", activo);
       boton.setAttribute("aria-pressed", activo);
@@ -364,10 +373,8 @@ function recuperar() {
 // En celular se ve un rol a la vez: lleva cada selector al rol del primer resultado
 function mostrarPrimerResultado() {
   selectores.forEach((selector) => {
-    const rol = selector.querySelector("button:not(.apagado)")?.closest(".rol");
-    if (!rol) return;
-    selector.scrollTop +=
-      rol.getBoundingClientRect().top - selector.getBoundingClientRect().top;
+    const rol = selector.querySelector(".rol button:not(.apagado)")?.closest(".rol");
+    if (rol) mostrarRol(selector, rolesDe(selector).indexOf(rol));
   });
 }
 
@@ -388,7 +395,6 @@ botonesRol.forEach((boton) => {
     if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
     centrarPagina();
-    selectores.forEach(centrarRol);
   });
 });
 
@@ -444,42 +450,83 @@ function centrarAlDetenerse() {
   }, 150);
 }
 
-// Selector en celular: los roles también giran sin fin (Tank, Damage, Support, Tank...).
-// El rol a la vista queda al medio, con el anterior arriba y el siguiente abajo.
-function centrarRol(selector) {
-  const roles = [...selector.querySelectorAll(".rol")];
-  if (!enCelular.matches) {
-    roles.forEach((rol) => {
-      rol.style.order = "";
-      rol.classList.remove("ultimo");
-    });
-    return;
+// Selector en celular: un rol a la vez, sin fin (Tank, Damage, Support, Tank...).
+// Se cambia deslizando hacia arriba o abajo, con la rueda o tocando los puntos del costado.
+const rolesDe = (selector) => [...selector.querySelectorAll(".rol")];
+
+function mostrarRol(selector, numero, paso = 0) {
+  const roles = rolesDe(selector);
+  const n = (numero + roles.length) % roles.length;
+  roles.forEach((rol, i) => rol.classList.toggle("visible", i === n));
+  const rol = roles[n];
+  rol.scrollTop = 0;
+  rol.classList.remove("desde-abajo", "desde-arriba");
+  if (paso) {
+    void rol.offsetWidth; // reinicia la animación
+    rol.classList.add(paso > 0 ? "desde-abajo" : "desde-arriba");
   }
-  if (!selector.clientHeight) return; // página oculta
-  const arriba = () => selector.getBoundingClientRect().top + selector.clientTop;
-  const alto = (rol) => rol.getBoundingClientRect().top - arriba();
-  roles.sort((a, b) => alto(a) - alto(b));
-  const i = Math.max(0, roles.findLastIndex((rol) => alto(rol) <= 1));
-  const actual = roles[i];
-  const dentro = -alto(actual); // cuánto se bajó dentro del rol actual
-  const n = roles.length;
-  [roles[(i + n - 1) % n], actual, roles[(i + 1) % n]].forEach((rol, lugar) => {
-    rol.style.order = lugar;
-    rol.classList.toggle("ultimo", lugar === 2);
+  selector.querySelectorAll(".puntos-rol button").forEach((punto, i) => {
+    punto.classList.toggle("actual", i === n);
   });
-  selector.scrollTop += alto(actual) + dentro;
+}
+
+function cambiarRol(selector, paso) {
+  const actual = rolesDe(selector).findIndex((rol) =>
+    rol.classList.contains("visible"),
+  );
+  mostrarRol(selector, actual + paso, paso);
+}
+
+// Si el rol tiene más héroes que pantalla, primero se recorre y después se cambia
+function puedeCambiar(selector, paso) {
+  const rol = selector.querySelector(".rol.visible");
+  if (paso < 0) return rol.scrollTop <= 1;
+  return rol.scrollTop + rol.clientHeight >= rol.scrollHeight - 1;
 }
 
 selectores.forEach((selector) => {
-  let espera;
-  const centrarAlSoltar = () => {
-    clearTimeout(espera);
-    espera = setTimeout(
-      () => (tocando ? centrarAlSoltar() : centrarRol(selector)),
-      150,
-    );
-  };
-  selector.addEventListener("scroll", centrarAlSoltar, { passive: true });
+  let inicio = null;
+  selector.addEventListener(
+    "touchstart",
+    ({ touches: [toque] }) => {
+      inicio = {
+        x: toque.clientX,
+        y: toque.clientY,
+        arriba: puedeCambiar(selector, -1),
+        abajo: puedeCambiar(selector, 1),
+      };
+    },
+    { passive: true },
+  );
+  selector.addEventListener(
+    "touchend",
+    ({ changedTouches: [toque] }) => {
+      if (!inicio || !enCelular.matches) return;
+      const dx = toque.clientX - inicio.x;
+      const dy = toque.clientY - inicio.y;
+      const vertical = Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.5;
+      if (vertical && dy < 0 && inicio.abajo) cambiarRol(selector, 1);
+      if (vertical && dy > 0 && inicio.arriba) cambiarRol(selector, -1);
+      inicio = null;
+    },
+    { passive: true },
+  );
+  let ultimaRueda = 0;
+  selector.addEventListener(
+    "wheel",
+    ({ deltaY }) => {
+      if (!enCelular.matches || Math.abs(deltaY) < 10) return;
+      const paso = Math.sign(deltaY);
+      if (Date.now() - ultimaRueda < 600 || !puedeCambiar(selector, paso)) return;
+      ultimaRueda = Date.now();
+      cambiarRol(selector, paso);
+    },
+    { passive: true },
+  );
+  selector.addEventListener("click", ({ target }) => {
+    const punto = target.closest(".puntos-rol button");
+    if (punto) mostrarRol(selector, Number(punto.dataset.numero));
+  });
 });
 
 // La página a la vista decide a qué equipo se marcan los héroes
@@ -551,7 +598,6 @@ enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
   centrarPagina();
-  selectores.forEach(centrarRol);
 });
 
 function alternarHeroe(heroe, lista) {
@@ -660,7 +706,7 @@ buscar.addEventListener("focus", () => {
 buscar.addEventListener("input", filtrarHeroes);
 buscar.addEventListener("keydown", (evento) => {
   if (evento.key !== "Enter" || !buscar.value.trim()) return;
-  const encontrado = document.querySelector(".selector button:not(.apagado)");
+  const encontrado = document.querySelector(".selector .rol button:not(.apagado)");
   if (encontrado) alternarHeroe(encontrado.dataset.heroe, marcando);
   buscar.value = "";
   filtrarHeroes();
@@ -678,7 +724,6 @@ pintarHeroes();
 mostrarVista();
 actualizar();
 centrarPagina();
-selectores.forEach(centrarRol);
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Los equipos están guardados, así que recargar no los pierde.
