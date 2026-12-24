@@ -984,7 +984,7 @@ footer a:hover {
     height: 100%;
     padding-bottom: 0.8rem;
     overflow: hidden auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
     scrollbar-width: none;
   }
   .rol.visible {
