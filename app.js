@@ -1,5 +1,11 @@
 const CUPOS = { Tank: 1, Damage: 2, Support: 2 };
 
+// Con cuántos counters al frente conviene reemplazar a un héroe propio
+const COUNTERS_PARA_REEMPLAZAR = 2;
+
+const ICONO_REEMPLAZAR =
+  '<svg class="reemplazo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 6 6c0 1-.25 1.97-.7 2.8l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-6-6c0-1 .25-1.97.7-2.8L5.24 7.74A8 8 0 0 0 12 20v3l4-4-4-4z"/></svg>';
+
 const ICONOS = {
   Tank: '<path d="M4 3h16v9c0 5-4 8-8 10-4-2-8-5-8-10z"/>',
   Damage:
@@ -48,6 +54,11 @@ const countersDe = (heroe) => COUNTERS[heroe] || [];
 const amenazasDe = (heroe) =>
   countersDe(heroe).filter((counter) => enemigos.has(counter));
 
+const convieneReemplazar = (heroe) =>
+  !miRol &&
+  equipo.has(heroe) &&
+  amenazasDe(heroe).length >= COUNTERS_PARA_REEMPLAZAR;
+
 const puntaje = (heroe) =>
   [...enemigos].filter((enemigo) => countersDe(enemigo).includes(heroe))
     .length - amenazasDe(heroe).length;
@@ -86,6 +97,7 @@ const botonHeroe = (heroe) => `
   <button data-heroe="${heroe}" aria-pressed="false" aria-label="${heroe}">
     ${retrato(heroe)}
     <span>${heroe}</span>
+    ${ICONO_REEMPLAZAR}
   </button>`;
 
 const bloqueSubrol = ([subrol, heroes]) => `
@@ -127,7 +139,15 @@ function pintarControles() {
   });
 
   zonaHeroes.querySelectorAll("button").forEach((boton) => {
-    const activo = marcando.has(boton.dataset.heroe);
+    const { heroe } = boton.dataset;
+    const activo = marcando.has(heroe);
+    const reemplazar = convieneReemplazar(heroe);
+    const motivo = reemplazar
+      ? `Conviene reemplazar a ${heroe}: lo counterea ${amenazasDe(heroe).join(", ")}`
+      : "";
+    boton.classList.toggle("reemplazar", reemplazar);
+    boton.title = motivo;
+    boton.setAttribute("aria-label", motivo || heroe);
     boton.classList.toggle("activo", activo);
     boton.setAttribute("aria-pressed", activo);
   });
