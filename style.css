@@ -950,11 +950,32 @@ footer a:hover {
   .pagina .selector {
     flex: 1;
     min-height: 0;
-    padding-bottom: 1rem;
+    padding-block: 0;
     overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y mandatory;
+  }
+  /* El scroll se detiene en cada rol y abajo asoma el título del siguiente */
+  .rol {
+    flex-shrink: 0;
+    width: 100%;
+    min-height: calc(100% - 2.6rem);
+    padding-bottom: 0.8rem;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .rol:last-child {
+    min-height: 100%;
   }
   .rol h2 {
-    background: none;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    margin: 0;
+    padding: 0.35rem 0;
+    border-radius: 0;
+    text-align: center;
   }
   footer {
     margin-top: auto;

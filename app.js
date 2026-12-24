@@ -312,12 +312,23 @@ function actualizar() {
   evitarScroll();
 }
 
+// En celular se ve un rol a la vez: lleva cada selector al rol del primer resultado
+function mostrarPrimerResultado() {
+  selectores.forEach((selector) => {
+    const rol = selector.querySelector("button:not(.apagado)")?.closest(".rol");
+    if (!rol) return;
+    selector.scrollTop +=
+      rol.getBoundingClientRect().top - selector.getBoundingClientRect().top;
+  });
+}
+
 function filtrarHeroes() {
   const texto = normalizar(buscar.value);
   botonesHeroe().forEach((boton) => {
     const coincide = normalizar(boton.dataset.heroe).includes(texto);
     boton.classList.toggle("apagado", !coincide);
   });
+  if (enCelular.matches && texto) mostrarPrimerResultado();
 }
 
 botonesRol.forEach((boton) => {
