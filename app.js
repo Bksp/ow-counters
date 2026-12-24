@@ -338,7 +338,7 @@ function actualizar() {
   pintarResultado();
   evitarScroll();
   guardar();
-  document.querySelectorAll(".rol.visible").forEach(marcarSiCabe);
+  document.querySelectorAll(".rol.visible").forEach(ajustarRol);
 }
 
 // Los equipos y el modo de juego se guardan en el navegador: al recargar siguen ahí
@@ -440,6 +440,7 @@ let tocando = false;
 let esperaCentrar;
 paginas.addEventListener("touchstart", () => (tocando = true), { passive: true });
 paginas.addEventListener("touchend", () => (tocando = false), { passive: true });
+paginas.addEventListener("touchcancel", () => (tocando = false), { passive: true });
 function centrarAlDetenerse() {
   clearTimeout(esperaCentrar);
   esperaCentrar = setTimeout(() => {
@@ -461,7 +462,7 @@ function mostrarRol(selector, numero, paso = 0) {
   roles.forEach((rol, i) => rol.classList.toggle("visible", i === n));
   const rol = roles[n];
   rol.scrollTop = 0;
-  marcarSiCabe(rol);
+  ajustarRol(rol);
   rol.classList.remove("desde-abajo", "desde-arriba");
   if (paso) {
     void rol.offsetWidth; // reinicia la animación
@@ -472,12 +473,21 @@ function mostrarRol(selector, numero, paso = 0) {
   });
 }
 
-// Si el rol cabe entero, el navegador no intenta scroll vertical y el gesto queda para cambiar de rol
-function marcarSiCabe(rol) {
+// Cada rol se achica hasta caber entero: sin scroll vertical, el navegador no inicia una
+// inercia que "gaste" el siguiente toque. Solo si ni así cabe (celular acostado) se recorre.
+function ajustarRol(rol) {
+  rol.style.removeProperty("--ficha");
+  if (enCelular.matches && rol.clientHeight) {
+    let ficha = parseFloat(getComputedStyle(rol).getPropertyValue("--ficha"));
+    while (rol.scrollHeight > rol.clientHeight + 1 && ficha > 34) {
+      ficha -= 2;
+      rol.style.setProperty("--ficha", `${ficha}px`);
+    }
+  }
   rol.classList.toggle("cabe", rol.scrollHeight <= rol.clientHeight + 1);
 }
 addEventListener("resize", () =>
-  document.querySelectorAll(".rol.visible").forEach(marcarSiCabe),
+  document.querySelectorAll(".rol.visible").forEach(ajustarRol),
 );
 
 function cambiarRol(selector, paso) {
