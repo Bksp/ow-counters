@@ -228,10 +228,11 @@ function pintarElegidos() {
   pintar("Rivales", "enemigos");
   pintar("Tu equipo", "equipo");
 
-  // En celular, con los 5 héroes elegidos aparece el botón para volver a las estadísticas
+  // En celular, con los 5 héroes elegidos el borde hacia las estadísticas se ilumina
   for (const grupo of ["equipo", "enemigos"]) {
-    const volver = paginas.querySelector(`[data-pagina=${grupo}] .volver`);
-    volver.hidden = !enCelular.matches || listas[grupo].size < 5;
+    paginas
+      .querySelector(`[data-pagina=${grupo}]`)
+      .classList.toggle("completa", enCelular.matches && listas[grupo].size === 5);
   }
   paginas.querySelector("[data-pagina=equipo]").hidden = miRol !== "";
 }
@@ -327,6 +328,37 @@ function actualizar() {
   pintarElegidos();
   pintarResultado();
   evitarScroll();
+  guardar();
+}
+
+// Los equipos y el modo de juego se guardan en el navegador: al recargar siguen ahí
+const GUARDADO = "ow-counters";
+
+function guardar() {
+  const datos = { enemigos: [...enemigos], equipo: [...equipo], miRol };
+  try {
+    localStorage.setItem(GUARDADO, JSON.stringify(datos));
+  } catch {}
+}
+
+function recuperar() {
+  let datos;
+  try {
+    datos = JSON.parse(localStorage.getItem(GUARDADO));
+  } catch {}
+  if (!datos) return;
+  for (const [grupo, lista] of Object.entries(listas)) {
+    const guardados = Array.isArray(datos[grupo]) ? datos[grupo] : [];
+    for (const heroe of guardados) {
+      const rol = rolDe(heroe);
+      const ocupados = [...lista].filter((h) => rolDe(h) === rol).length;
+      if (rol && ocupados < CUPOS[rol]) lista.add(heroe);
+    }
+  }
+  if (HEROES[datos.miRol]) {
+    miRol = datos.miRol;
+    marcando = enemigos;
+  }
 }
 
 // En celular se ve un rol a la vez: lleva cada selector al rol del primer resultado
@@ -434,27 +466,41 @@ paginas.addEventListener("click", ({ target }) => {
 // puede deslizar. Apenas la persona toca, desliza o usa la rueda, no vuelve a aparecer.
 const sinAnimaciones = matchMedia("(prefers-reduced-motion: reduce)");
 let yaInteractuo = false;
+let ultimaInteraccion = 0;
+const ASOMAR = ["insinuar", "asomar-derecha", "asomar-izquierda"];
 for (const evento of ["pointerdown", "touchstart", "wheel", "keydown"]) {
   addEventListener(
     evento,
     () => {
       yaInteractuo = true;
-      paginas.classList.remove("insinuar");
+      ultimaInteraccion = Date.now();
+      paginas.classList.remove(...ASOMAR);
     },
     { capture: true, passive: true },
   );
 }
-paginas.addEventListener("animationend", () =>
-  paginas.classList.remove("insinuar"),
-);
+paginas.addEventListener("animationend", ({ target }) => {
+  if (target.matches(".pagina")) paginas.classList.remove(...ASOMAR);
+});
+function asomar(clase) {
+  paginas.classList.remove(...ASOMAR);
+  void paginas.offsetWidth; // reinicia la animación
+  paginas.classList.add(clase);
+}
+
+// Con un equipo completo, la página se corre hacia las estadísticas cada tanto
+setInterval(() => {
+  if (!enCelular.matches || !listas[pagina] || listas[pagina].size < 5) return;
+  if (document.hidden || sinAnimaciones.matches) return;
+  if (Date.now() - ultimaInteraccion < 3000) return;
+  asomar(pagina === "equipo" ? "asomar-derecha" : "asomar-izquierda");
+}, 4000);
 const pistaDeslizar = setInterval(() => {
   if (yaInteractuo) return clearInterval(pistaDeslizar);
   const vacios = !enemigos.size && !equipo.size;
   if (!viendoEstadisticas() || !vacios) return;
   if (document.hidden || sinAnimaciones.matches) return;
-  paginas.classList.remove("insinuar");
-  void paginas.offsetWidth; // reinicia la animación
-  paginas.classList.add("insinuar");
+  asomar("insinuar");
 }, 4000);
 paginas.addEventListener("scroll", leerPagina, { passive: true });
 enCelular.addEventListener("change", () => {
@@ -582,13 +628,14 @@ botonesRol.forEach((boton) => {
 addEventListener("resize", evitarScroll);
 document.fonts.ready.then(evitarScroll);
 
+recuperar();
 pintarHeroes();
 mostrarVista();
 actualizar();
 centrarPagina();
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
-// Con héroes ya marcados no recarga: la versión nueva se verá la próxima vez.
+// Los equipos están guardados, así que recargar no los pierde.
 async function buscarCambios() {
   const leer = (archivo, cache) =>
     fetch(archivo, { cache }).then((respuesta) => respuesta.text());
@@ -599,6 +646,6 @@ async function buscarCambios() {
       return guardado !== (await leer(archivo, "no-cache"));
     }),
   );
-  if (cambios.includes(true) && !enemigos.size && !equipo.size) location.reload();
+  if (cambios.includes(true)) location.reload();
 }
 buscarCambios().catch(() => {});

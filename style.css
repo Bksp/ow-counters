@@ -1136,8 +1136,7 @@ footer a:hover {
   gap: 1.4rem;
   margin-top: 1.2rem;
 }
-.ir button,
-.volver {
+.ir button {
   --color: var(--enemigo);
   position: relative;
   isolation: isolate;
@@ -1152,8 +1151,7 @@ footer a:hover {
 .ir [data-ir="equipo"] {
   --color: var(--equipo);
 }
-.ir button::before,
-.volver::before {
+.ir button::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1181,8 +1179,86 @@ footer a:hover {
   }
 }
 /* Sin imán mientras dura, para que el scroll no siga a las páginas */
-#paginas.insinuar {
+#paginas:is(.insinuar, .asomar-derecha, .asomar-izquierda) {
   scroll-snap-type: none;
+}
+/* Equipo completo: la página se corre hacia las estadísticas */
+@keyframes asomar-derecha {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-2.4rem);
+  }
+  78% {
+    transform: translateX(-1.2rem);
+  }
+}
+@keyframes asomar-izquierda {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(2.4rem);
+  }
+  78% {
+    transform: translateX(1.2rem);
+  }
+}
+#paginas.asomar-derecha > .pagina {
+  animation: asomar-derecha 1.2s ease-in-out;
+}
+#paginas.asomar-izquierda > .pagina {
+  animation: asomar-izquierda 1.2s ease-in-out;
+}
+/* ...y su borde hacia las estadísticas brilla con una flecha */
+.pagina.completa {
+  position: relative;
+}
+.pagina.completa::after {
+  content: "›";
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  color: #fff;
+  font-size: 2.6rem;
+  text-shadow: 0 0 10px var(--destacado);
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--destacado) 55%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+[data-pagina="enemigos"].completa::after {
+  content: "‹";
+  inset: 0 auto 0 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--destacado) 55%, transparent),
+    transparent
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pagina.completa::after {
+    animation: brillar 1.6s ease-in-out infinite;
+  }
+}
+@keyframes brillar {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 #paginas.insinuar > .pagina {
   animation: insinuar 1.4s ease-in-out;
@@ -1205,45 +1281,5 @@ footer a:hover {
 @media (max-width: 430px) {
   .alineacion {
     height: 8.6rem;
-  }
-}
-
-/* Botón para volver a las estadísticas con el equipo completo */
-.volver {
-  --color: var(--destacado);
-  position: absolute;
-  bottom: 1.2rem;
-  left: 50%;
-  z-index: 4;
-  color: #fff;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.volver::before {
-  background: color-mix(in srgb, var(--color) 35%, #110a18);
-}
-.pagina:has(.selector) {
-  position: relative;
-}
-/* Que el botón no tape los últimos héroes */
-.pagina:has(.volver:not([hidden])) .selector {
-  padding-bottom: 4.6rem;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .volver {
-    animation:
-      aparecer 0.3s ease-out,
-      latido 1.6s ease-in-out 0.3s infinite;
-  }
-}
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    translate: 0 1rem;
-  }
-}
-@keyframes latido {
-  50% {
-    filter: drop-shadow(0 0 10px var(--destacado));
   }
 }
