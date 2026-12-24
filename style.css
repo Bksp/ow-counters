@@ -1281,13 +1281,17 @@ footer a:hover {
   top: 50%;
   right: 0;
   z-index: 4;
+  /* Texto centrado en la parte rectangular: el relleno derecho es la punta */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 1.8rem;
   height: 9rem;
-  padding-right: 0.45rem;
+  padding-right: 0.63rem;
   color: #17060f;
   font-size: 1rem;
   letter-spacing: 0.08em;
-  line-height: 1.35rem;
+  line-height: 1;
   text-align: center;
   text-transform: uppercase;
   writing-mode: vertical-rl;
