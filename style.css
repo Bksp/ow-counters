@@ -1634,6 +1634,10 @@ footer a:hover {
   box-shadow: none;
   transform: skewX(var(--inclinacion));
 }
+/* No es un botón: al pasar el mouse el fondo no cambia */
+.alineacion.recomendada:hover::before {
+  background: color-mix(in srgb, var(--color) 10%, #110a18);
+}
 .alineacion.recomendada::after {
   inset: 0 0 0 calc(50% - 1rem);
   border-right: 2px solid var(--color);
