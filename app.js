@@ -396,6 +396,7 @@ function trazarCruces() {
   }
 }
 const observarCruces = new ResizeObserver(trazarCruces);
+document.fonts?.ready.then(trazarCruces);
 
 function pintarResultado() {
   if (!enemigos.size) {
@@ -413,7 +414,11 @@ function pintarResultado() {
   resultado.innerHTML =
     cruces() + (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
   observarCruces.disconnect();
-  document.querySelectorAll(".cruces").forEach((c) => observarCruces.observe(c));
+  // Se vuelve a trazar si cambia el tamaño de la tarjeta, de las columnas o de la zona de
+  // líneas (por ejemplo cuando termina de cargar la fuente y los nombres cambian de ancho)
+  document
+    .querySelectorAll(".cruces, .cruces .lado, .cruces .trazos")
+    .forEach((elemento) => observarCruces.observe(elemento));
   trazarCruces();
 }
 
