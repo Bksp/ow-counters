@@ -666,19 +666,15 @@ button .hexagono {
     display: flex;
     flex-direction: column;
   }
-  /* Las filas se reparten el alto de la tarjeta, hasta un máximo para que una sola fila
-     no quede gigante. El título no se estira. */
+  /* Las filas siempre se reparten todo el alto de la tarjeta, tengan las que tengan.
+     El título no se estira. */
   #resultado > .caja-rivales > .enfrentamiento {
     /* Mismo margen a los lados que en Tu equipo, uno por uno */
     margin-inline: 0;
     flex: 1;
-    max-height: 7rem;
   }
   .caja.propia {
     grid-template-rows: max-content;
-    align-content: start;
-  }
-  .caja.propia:has(> .enfrentamiento:nth-of-type(4)) {
     align-content: stretch;
   }
 }
