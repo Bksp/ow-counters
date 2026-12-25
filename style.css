@@ -22,9 +22,10 @@ body:has([data-modo="equipo"].activo) {
 [hidden] {
   display: none !important;
 }
-/* La composición mide 109 x 55 rem y se ajusta a la ventana para que no haya scroll */
+/* La composición mide 109 x 59 rem (con el alto reservado de los consejos) y se ajusta a la
+   ventana para que no haya scroll. Así agregar héroes no cambia el tamaño de todo */
 html {
-  font-size: max(10px, min(100vw / 109, 100vh / 55));
+  font-size: max(10px, min(100vw / 109, 100vh / 59));
   background: radial-gradient(circle at top, #1a0a24, #050208 70%) fixed #050208;
 }
 body {
@@ -267,6 +268,13 @@ footer {
 }
 #resultado {
   grid-row: 2;
+}
+/* Escritorio: los consejos tienen reservado el alto de su caso más largo (cinco filas), así
+   agregar un héroe no agranda la página ni cambia el tamaño de todo */
+@media (min-width: 1101px) {
+  #resultado {
+    min-height: 30.3rem;
+  }
 }
 .selector {
   grid-row: 3;
@@ -608,26 +616,48 @@ button .hexagono {
   #resultado > .caja-cruces .cruces {
     padding-bottom: 1.15rem;
   }
-  #resultado > .caja:not(.propia, .caja-cruces) {
+  #resultado > .caja-rivales {
     order: 3;
   }
+  /* Títulos de cada tarjeta mirando hacia su lado: /__/ a la izquierda, \__/ al centro y
+     \__\ a la derecha */
+  #resultado > .caja-cruces h2 {
+    margin-inline: auto;
+  }
+  #resultado > .caja-cruces h2::before {
+    inset: 0 -0.35rem;
+    border-radius: 0;
+    transform: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0.45rem 100%);
+  }
+  #resultado > .caja-rivales h2 {
+    margin: -0.8rem 0.8rem 0.4rem auto;
+  }
+  #resultado > .caja-rivales h2::before {
+    transform: skewX(14deg);
+  }
+  /* Rivales: el enemigo a la derecha y sus counters hacia la izquierda */
+  .caja-rivales .enfrentamiento,
+  .caja-rivales .enfrentamiento > .minis {
+    flex-direction: row-reverse;
+  }
   /* Las tres tarjetas miden lo mismo: las filas de los rivales se reparten el alto */
-  #resultado > .caja:not(.propia, .caja-cruces) {
+  #resultado > .caja-rivales {
     display: flex;
     flex-direction: column;
   }
-  #resultado > .caja:not(.propia, .caja-cruces) > .enfrentamiento {
+  #resultado > .caja-rivales > .enfrentamiento {
     flex: 1;
     max-height: 5.4rem;
   }
   /* Si sobra alto, las filas quedan al centro de la tarjeta y el título sigue arriba */
-  #resultado > .caja:not(.propia, .caja-cruces) > h2 + .enfrentamiento {
+  #resultado > .caja-rivales > h2 + .enfrentamiento {
     margin-top: auto;
   }
-  #resultado > .caja:not(.propia, .caja-cruces) > .enfrentamiento:last-child {
+  #resultado > .caja-rivales > .enfrentamiento:last-child {
     margin-bottom: auto;
   }
-  #resultado > .caja:not(.propia, .caja-cruces) {
+  #resultado > .caja-rivales {
     padding-bottom: 1.2rem;
   }
   /* El título no se estira: solo las filas se reparten el alto, hasta un máximo */
@@ -1553,6 +1583,8 @@ footer a:hover {
 .trazos {
   width: 100%;
   height: 100%;
+  /* Mide lo que le da la tarjeta: con su viewBox crecería en alto al ser más ancha */
+  contain: size;
   overflow: visible;
 }
 .trazos line {

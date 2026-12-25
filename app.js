@@ -257,7 +257,7 @@ function consejosPorEnemigo() {
       minisConPuntaje(counters) || vacio,
     );
   });
-  return caja("Contra cada enemigo", lineas.join(""));
+  return caja("Contra cada enemigo", lineas.join(""), "caja-rivales");
 }
 
 function consejosDeEquipo() {
