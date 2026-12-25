@@ -304,8 +304,8 @@ function equipoRecomendado() {
 }
 
 // Enfrentamientos: tu equipo a la izquierda y los rivales a la derecha, de Tank a Support.
-// Solo se traza una línea donde hay ventaja: flecha verde si tu héroe le gana a ese rival,
-// X roja si ese rival lo counterea.
+// Solo se traza una línea donde hay ventaja: verde si tu héroe le gana a ese rival,
+// roja si ese rival lo counterea.
 const ORDEN_ROLES = Object.keys(CUPOS);
 const porRol = (heroes) =>
   [...heroes].sort((a, b) => ORDEN_ROLES.indexOf(rolDe(a)) - ORDEN_ROLES.indexOf(rolDe(b)));
@@ -372,37 +372,10 @@ function trazarCruces() {
     };
     repartir("propio", "ya", "yb", "rival");
     repartir("rival", "yb", "ya", "propio");
-    // Líneas rectas de punto a punto. El icono va al medio de la línea; si dos iconos
-    // quedarían encimados, uno se corre a lo largo de su línea.
-    const r = Math.min(4.5, paso / 2.6);
-    const sobre = (l, t) => [t * w, l.a + t * (l.b - l.a)];
-    const puestos = [];
-    for (const l of [...lineas].sort((x, y) => x.a + x.b - (y.a + y.b))) {
-      l.t = 0.5;
-      const choca = () => {
-        const [x, y] = sobre(l, l.t);
-        return puestos.some(([px, py]) => Math.hypot(px - x, py - y) < 3.2 * r);
-      };
-      for (let i = 1; choca() && i < 8; i++) l.t = 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.08;
-      puestos.push(sobre(l, l.t));
-    }
-    const trazos = [];
-    for (const l of lineas) {
-      const [x, y] = sobre(l, l.t);
-      const clase = l.gana ? "gana" : "pierde";
-      trazos.push(`<line class="${clase}" x1="0" y1="${l.a}" x2="${w}" y2="${l.b}"/>`);
-      if (l.gana) {
-        // La flecha apunta hacia el rival, en el sentido de la línea
-        const angulo = (Math.atan2(l.b - l.a, w) * 180) / Math.PI;
-        trazos.push(
-          `<polygon class="gana" transform="translate(${x} ${y}) rotate(${angulo})" points="${r * 1.2},0 ${-r},${-r * 1.15} ${-r},${r * 1.15}"/>`,
-        );
-      } else {
-        trazos.push(
-          `<path class="pierde x" d="M${x - r},${y - r} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}"/>`,
-        );
-      }
-    }
+    // Líneas rectas de punto a punto: verde si tu héroe gana, roja si lo counterean
+    const trazos = lineas.map(
+      (l) => `<line class="${l.gana ? "gana" : "pierde"}" x1="0" y1="${l.a}" x2="${w}" y2="${l.b}"/>`,
+    );
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
     svg.innerHTML = trazos.join("");
   }

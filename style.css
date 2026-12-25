@@ -1523,9 +1523,7 @@ footer a:hover {
   height: 100%;
   overflow: visible;
 }
-.trazos line,
-.trazos path {
-  fill: none;
+.trazos line {
   stroke-width: 2.5;
   stroke-linejoin: miter;
   stroke-linecap: butt;
@@ -1534,17 +1532,9 @@ footer a:hover {
   stroke: var(--favor);
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--favor) 60%, transparent));
 }
-.trazos polygon.gana {
-  fill: var(--favor);
-  stroke: none;
-}
 .trazos .pierde {
   stroke: var(--contra);
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--contra) 60%, transparent));
-}
-.trazos .x {
-  stroke-width: 3.5;
-  stroke-linecap: square;
 }
 @media (max-width: 900px) {
   .trazos line {
