@@ -838,10 +838,9 @@ footer a:hover {
   text-shadow: 0 0 8px var(--enemigo);
 }
 
-/* "Tu equipo, uno por uno": etiquetas y textos a la altura del centro de los retratos */
+/* "Tu equipo, uno por uno": etiquetas, textos y retratos centrados en la misma línea */
 .propia .etiqueta,
 .propia .texto {
-  line-height: 2.9rem;
   white-space: nowrap;
 }
 .propia .etiqueta {
@@ -850,7 +849,7 @@ footer a:hover {
 .propia .grupo {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem 0.7rem;
 }
 /* Aquí los héroes van sin nombre: solo el retrato, a la altura de las etiquetas */
@@ -872,8 +871,7 @@ footer a:hover {
   .propia .enfrentamiento {
     display: grid;
     grid-template-columns: subgrid;
-    align-content: center;
-    align-items: start;
+    align-items: center;
   }
   .propia .enfrentamiento > .minis,
   .propia .linea {
@@ -1203,7 +1201,8 @@ footer a:hover {
   .propia .linea {
     display: grid;
     grid-template-columns: 6rem 1fr;
-    align-items: start;
+    align-items: center;
+    min-height: 3.2rem;
   }
   .enfrentamiento > .mini {
     flex-direction: column;
