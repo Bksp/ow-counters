@@ -1624,13 +1624,16 @@ footer a:hover {
   }
 }
 /* Contra cada enemigo: el enemigo con el nombre debajo, como sus counters. Su retrato es
-   0.3rem más alto; ese margen deja los nombres a la misma altura en las filas de una línea */
+   0.3rem más alto: los counters bajan eso mismo, así los nombres quedan a la misma altura y
+   el contenido sigue centrado en la fila */
 .caja:not(.propia) > .enfrentamiento > .mini {
   flex-direction: column;
   gap: 0.15rem;
   min-width: 3.7rem;
-  margin-bottom: 0.3rem;
   font-size: 0.85rem;
+}
+.caja:not(.propia) > .enfrentamiento > .minis {
+  padding-top: 0.3rem;
 }
 /* Equipo recomendado y mejores picks: retratos en hexágono, con borde del color del puntaje */
 .caja.destacada .cuadro {
