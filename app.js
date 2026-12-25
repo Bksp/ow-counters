@@ -268,16 +268,16 @@ function consejosDeEquipo() {
     const cambios = ordenar(HEROES[rolDe(propio)])
       .filter((h) => !equipo.has(h) && puntaje(h) > puntaje(propio))
       .slice(0, 3);
+    // Cada línea: etiqueta en una columna fija y, a su lado, los héroes o un texto corto
+    const linea = (etiqueta, contenido, clase = "") =>
+      `<div class="linea"><span class="etiqueta ${clase}">${etiqueta}</span><div class="grupo">${contenido}</div></div>`;
     const estado = amenazas.length
-      ? `<span class="contra">Lo counterea</span>${amenazas.map((h) => mini(h, undefined, "contra")).join("")}`
-      : `<span class="favor">Sin counters al frente.</span>`;
+      ? linea("Lo counterea", amenazas.map((h) => mini(h, undefined, "contra")).join(""), "contra")
+      : linea("Lo counterea", `<span class="texto favor">Nadie</span>`);
     const sugerencia = cambios.length
-      ? `<span>Opciones</span>${minisConPuntaje(cambios)}`
-      : "<span>Puede quedarse.</span>";
-    return filaMinis(
-      mini(propio, puntaje(propio)),
-      `<div class="minis">${estado}</div><div class="minis">${sugerencia}</div>`,
-    );
+      ? linea("Opciones", minisConPuntaje(cambios))
+      : linea("Opciones", `<span class="texto favor">Puede quedarse</span>`);
+    return filaMinis(mini(propio, puntaje(propio)), estado + sugerencia);
   });
   return caja("Tu equipo, uno por uno", lineas.join(""), "propia");
 }

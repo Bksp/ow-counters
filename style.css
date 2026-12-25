@@ -343,8 +343,8 @@ footer {
 .contra {
   --marco: var(--contra);
 }
-.minis .minis > span.favor:first-child,
-.minis .minis > span.contra:first-child {
+.propia .texto.favor,
+.propia .etiqueta.contra {
   color: var(--marco);
 }
 /* Puntos arriba y nombre abajo, sin ocupar sitio: el hexágono queda siempre en el centro */
@@ -838,11 +838,26 @@ footer a:hover {
   text-shadow: 0 0 8px var(--enemigo);
 }
 
-/* "Tu equipo": héroe, estado y opciones en columnas compartidas por todas las filas */
+/* "Tu equipo, uno por uno": etiquetas y textos a la altura del centro de los retratos */
+.propia .etiqueta,
+.propia .texto {
+  line-height: 2.9rem;
+  white-space: nowrap;
+}
+.propia .etiqueta {
+  color: #b9a9c9;
+}
+.propia .grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.35rem 0.2rem;
+}
+/* Escritorio: héroe, etiqueta, héroes, etiqueta, héroes, en columnas compartidas por todas las filas */
 @media (min-width: 901px) {
   .caja.propia {
     display: grid;
-    grid-template-columns: auto auto minmax(15.5rem, 1fr);
+    grid-template-columns: auto auto auto auto minmax(11.5rem, 1fr);
     column-gap: 0.7rem;
   }
   .propia > * {
@@ -851,9 +866,15 @@ footer a:hover {
   .propia .enfrentamiento {
     display: grid;
     grid-template-columns: subgrid;
+    align-content: center;
+    align-items: start;
   }
-  .propia .enfrentamiento > .minis {
+  .propia .enfrentamiento > .minis,
+  .propia .linea {
     display: contents;
+  }
+  .propia .linea + .linea .etiqueta {
+    margin-left: 0.8rem;
   }
 }
 
@@ -1166,20 +1187,17 @@ footer a:hover {
   .minis .minis {
     flex-basis: 100%;
   }
-  /* "Tu equipo, uno por uno": las etiquetas en una columna fija y los héroes alineados a su derecha */
-  .propia .minis .minis {
-    margin-right: 0;
+  /* "Tu equipo, uno por uno": dos líneas, con las etiquetas en una columna fija */
+  .propia .enfrentamiento > .minis {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding-block: 0.4rem;
   }
-  .propia .minis .minis:has(> .mini) {
-    position: relative;
-    padding-left: 5.6rem;
-  }
-  .propia .minis .minis:has(> .mini) > span:first-child {
-    position: absolute;
-    top: 1.45rem;
-    left: 0;
-    margin: 0;
-    transform: translateY(-50%);
+  .propia .linea {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: start;
   }
   .enfrentamiento > .mini {
     flex-direction: column;
