@@ -395,7 +395,7 @@ botonesRol.forEach((boton) => {
     // Jugando solo desaparece la página de tu equipo
     if (miRol && pagina === "equipo") pagina = "estadisticas";
     actualizar();
-    centrarPagina();
+    colocarPaginas();
   });
 });
 
@@ -410,47 +410,97 @@ botonesModo.forEach((boton) => {
   });
 });
 
-function irAPagina(nombre, behavior = "auto") {
-  const destino = paginas.querySelector(`[data-pagina=${nombre}]`);
-  paginas.scrollTo({ left: destino.offsetLeft - paginas.offsetLeft, behavior });
-}
-
-// Carrusel: la página a la vista queda siempre al medio, con una vecina a cada lado.
-// Así de Rivales se sigue a Mi equipo y al revés, sin fin. Jugando solo hay dos páginas y no gira.
+// Celular: las páginas se pasan arrastrando de lado, sin el scroll del navegador. Así ningún
+// gesto deja una inercia que "gaste" el toque siguiente. Giran sin fin: de Rivales se sigue a
+// Mi equipo. Jugando solo hay dos páginas y no giran.
 const ORDEN = ["equipo", "estadisticas", "enemigos"];
 const paginaDe = (nombre) => paginas.querySelector(`[data-pagina=${nombre}]`);
+const paginasVisibles = () => ORDEN.filter((nombre) => !paginaDe(nombre).hidden);
 
-function centrarPagina() {
-  if (!enCelular.matches) return;
-  const visibles = ORDEN.filter((nombre) => !paginaDe(nombre).hidden);
-  if (visibles.length < 3) {
-    ORDEN.forEach((nombre) => (paginaDe(nombre).style.order = ""));
-    irAPagina(pagina, "instant");
-    return;
+// Lugar de cada página respecto de la que está a la vista: -1 izquierda, 0 al medio, 1 derecha
+function lugarDe(nombre) {
+  const visibles = paginasVisibles();
+  const i = visibles.indexOf(nombre);
+  if (i < 0) return 9;
+  const distancia = i - visibles.indexOf(pagina);
+  return visibles.length === 3 ? ((distancia + 4) % 3) - 1 : distancia;
+}
+
+const vecinaHacia = (lado) => paginasVisibles().find((n) => lugarDe(n) === lado);
+
+function colocarPaginas() {
+  for (const nombre of ORDEN) {
+    const elemento = paginaDe(nombre);
+    const lugar = lugarDe(nombre);
+    const antes = Number(elemento.style.getPropertyValue("--lugar") || lugar);
+    // La que cruza de un lado al otro pasa por detrás, sin animación
+    elemento.classList.toggle("salta", Math.abs(lugar - antes) > 1);
+    elemento.style.setProperty("--lugar", lugar);
   }
-  const i = visibles.indexOf(pagina);
-  [visibles[(i + 2) % 3], pagina, visibles[(i + 1) % 3]].forEach(
-    (nombre, lugar) => (paginaDe(nombre).style.order = lugar),
-  );
-  paginas.scrollTo({ left: paginas.clientWidth, behavior: "instant" });
 }
 
-// Se recentra cuando el deslizamiento terminó y el dedo ya no está en la pantalla
-let tocando = false;
-let esperaCentrar;
-paginas.addEventListener("touchstart", () => (tocando = true), { passive: true });
-paginas.addEventListener("touchend", () => (tocando = false), { passive: true });
-paginas.addEventListener("touchcancel", () => (tocando = false), { passive: true });
-function centrarAlDetenerse() {
-  clearTimeout(esperaCentrar);
-  esperaCentrar = setTimeout(() => {
-    const quieto = paginas.scrollLeft % paginas.clientWidth;
-    const enSuSitio = quieto < 1 || paginas.clientWidth - quieto < 1;
-    if (tocando || !enSuSitio) return centrarAlDetenerse();
-    centrarPagina();
-    paginas.classList.remove("moviendo");
-  }, 150);
+// Mientras las páginas se mueven no hay brillos ni animaciones
+let esperaQuieto;
+function moverPaginas() {
+  paginas.classList.add("moviendo");
+  paginas.classList.remove("insinuar", "asomar-derecha", "asomar-izquierda");
+  clearTimeout(esperaQuieto);
+  esperaQuieto = setTimeout(() => paginas.classList.remove("moviendo"), 350);
 }
+
+function irAPagina(nombre) {
+  if (!enCelular.matches || !paginasVisibles().includes(nombre)) return;
+  pagina = nombre;
+  marcando = listas[pagina] || marcando;
+  colocarPaginas();
+  pintarControles();
+  moverPaginas();
+}
+
+let tocando = false;
+let arrastre = null;
+paginas.addEventListener(
+  "touchstart",
+  ({ touches: [toque] }) => {
+    tocando = true;
+    arrastre = { x: toque.clientX, y: toque.clientY, hora: Date.now(), eje: "", dx: 0 };
+  },
+  { passive: true },
+);
+paginas.addEventListener(
+  "touchmove",
+  ({ touches: [toque] }) => {
+    if (!arrastre || !toque || !enCelular.matches) return;
+    const dx = toque.clientX - arrastre.x;
+    const dy = toque.clientY - arrastre.y;
+    if (!arrastre.eje && Math.hypot(dx, dy) > 10) {
+      arrastre.eje = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+    if (arrastre.eje !== "x") return;
+    arrastre.dx = dx;
+    // Sin página hacia ese lado, cuesta arrastrar
+    const hayVecina = vecinaHacia(dx < 0 ? 1 : -1);
+    paginas.classList.add("arrastrando");
+    moverPaginas();
+    paginas.style.setProperty("--arrastre", `${hayVecina ? dx : dx / 4}px`);
+  },
+  { passive: true },
+);
+function soltarPagina() {
+  tocando = false;
+  if (arrastre?.eje === "x") {
+    const { dx } = arrastre;
+    const rapido = Math.abs(dx) > 30 && Date.now() - arrastre.hora < 300;
+    const vecina = vecinaHacia(dx < 0 ? 1 : -1);
+    paginas.classList.remove("arrastrando");
+    paginas.style.setProperty("--arrastre", "0px");
+    if (vecina && (rapido || Math.abs(dx) > paginas.clientWidth / 4)) irAPagina(vecina);
+    else moverPaginas();
+  }
+  arrastre = null;
+}
+paginas.addEventListener("touchend", soltarPagina, { passive: true });
+paginas.addEventListener("touchcancel", soltarPagina, { passive: true });
 
 // Selector en celular: un rol a la vez, sin fin (Tank, Damage, Support, Tank...).
 // Se cambia deslizando hacia arriba o abajo, con la rueda o tocando los puntos del costado.
@@ -558,23 +608,6 @@ selectores.forEach((selector) => {
   });
 });
 
-// La página a la vista decide a qué equipo se marcan los héroes
-function leerPagina() {
-  if (!enCelular.matches) return;
-  // Mientras se desliza no hay brillos ni animaciones
-  paginas.classList.add("moviendo");
-  paginas.classList.remove(...ASOMAR);
-  centrarAlDetenerse();
-  const mitad = paginas.clientWidth / 2;
-  const nombre = [...paginas.querySelectorAll(".pagina:not([hidden])")].find(
-    (p) => Math.abs(p.offsetLeft - paginas.offsetLeft - paginas.scrollLeft) < mitad,
-  )?.dataset.pagina;
-  if (!nombre || nombre === pagina) return;
-  pagina = nombre;
-  marcando = listas[pagina] || marcando;
-  pintarControles();
-}
-
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
 paginas.addEventListener("click", ({ target }) => {
   const destino = target.closest("[data-ir]")?.dataset.ir;
@@ -599,7 +632,7 @@ for (const evento of ["pointerdown", "touchstart", "wheel", "keydown"]) {
   );
 }
 paginas.addEventListener("animationend", ({ target }) => {
-  if (target.matches(".pagina")) paginas.classList.remove(...ASOMAR);
+  if (target === paginas) paginas.classList.remove(...ASOMAR);
 });
 function asomar(clase) {
   paginas.classList.remove(...ASOMAR);
@@ -622,11 +655,10 @@ const pistaDeslizar = setInterval(() => {
   if (document.hidden || sinAnimaciones.matches) return;
   asomar("insinuar");
 }, 4000);
-paginas.addEventListener("scroll", leerPagina, { passive: true });
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
-  centrarPagina();
+  colocarPaginas();
 });
 
 function alternarHeroe(heroe, lista) {
@@ -752,7 +784,7 @@ recuperar();
 pintarHeroes();
 mostrarVista();
 actualizar();
-centrarPagina();
+colocarPaginas();
 
 // Si el servidor tiene una versión distinta a la guardada en caché, recarga una vez.
 // Los equipos están guardados, así que recargar no los pierde.

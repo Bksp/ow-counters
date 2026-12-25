@@ -915,24 +915,29 @@ footer a:hover {
   body:has(#ver-estadisticas.activo) {
     --modo: var(--destacado);
   }
+  /* Las páginas se apilan y se mueven con transform: el navegador no hace scroll de lado */
   #paginas {
-    flex-direction: row;
-    gap: 0;
+    position: relative;
+    display: block;
     min-height: 0;
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    overflow: hidden;
   }
   .pagina {
     --modo: var(--enemigo);
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex: 0 0 100%;
     flex-direction: column;
     padding: 1.5rem 1rem 1rem;
     overflow: hidden auto;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
+    touch-action: pan-y;
+    transform: translateX(calc(var(--lugar, 0) * 100% + var(--arrastre)));
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .pagina.salta,
+  #paginas.arrastrando .pagina,
+  #paginas:is(.insinuar, .asomar-derecha, .asomar-izquierda) .pagina {
+    transition: none;
   }
   [data-pagina="equipo"] {
     --modo: var(--equipo);
@@ -990,8 +995,9 @@ footer a:hover {
   .rol.visible {
     display: flex;
   }
+  /* Si el rol cabe entero, ningún gesto mueve un scroll del navegador: todos son de la página */
   .rol.cabe {
-    touch-action: pan-x;
+    touch-action: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .rol.desde-abajo {
@@ -1179,9 +1185,15 @@ footer a:hover {
     font-size: 0.85rem;
   }
 }
-@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
-  #paginas {
-    scroll-behavior: smooth;
+/* Cuánto se arrastran las páginas, con el dedo o en las animaciones de pista */
+@property --arrastre {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .pagina {
+    transition: none;
   }
 }
 /* Botones del aviso hacia las páginas de los lados */
@@ -1219,61 +1231,46 @@ footer a:hover {
 }
 /* Las páginas se mueven un poco a cada lado y asoman el borde de las vecinas */
 @keyframes insinuar {
-  0%,
-  100% {
-    transform: none;
-  }
   25% {
-    transform: translateX(2rem);
+    --arrastre: 2rem;
   }
   60% {
-    transform: translateX(-2rem);
+    --arrastre: -2rem;
   }
   85% {
-    transform: translateX(0.4rem);
+    --arrastre: 0.4rem;
   }
-}
-/* Sin imán mientras dura, para que el scroll no siga a las páginas */
-#paginas:is(.insinuar, .asomar-derecha, .asomar-izquierda) {
-  scroll-snap-type: none;
 }
 /* Equipo completo: la página se corre hacia las estadísticas */
 @keyframes asomar-derecha {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
   30% {
-    transform: translateX(-2.4rem);
+    --arrastre: -2.4rem;
+  }
+  55% {
+    --arrastre: 0px;
   }
   78% {
-    transform: translateX(-1.2rem);
+    --arrastre: -1.2rem;
   }
 }
 @keyframes asomar-izquierda {
-  0%,
-  55%,
-  100% {
-    transform: none;
-  }
   30% {
-    transform: translateX(2.4rem);
+    --arrastre: 2.4rem;
+  }
+  55% {
+    --arrastre: 0px;
   }
   78% {
-    transform: translateX(1.2rem);
+    --arrastre: 1.2rem;
   }
 }
-#paginas.asomar-derecha > .pagina {
+#paginas.asomar-derecha {
   animation: asomar-derecha 1.2s ease-in-out;
 }
-#paginas.asomar-izquierda > .pagina {
+#paginas.asomar-izquierda {
   animation: asomar-izquierda 1.2s ease-in-out;
 }
 /* ...y su borde hacia las estadísticas brilla con una flecha */
-.pagina.completa {
-  position: relative;
-}
 /* Pestaña con punta, al estilo OW2, a media altura del borde que lleva a las estadísticas */
 .pagina.completa::after {
   content: "Estadísticas";
@@ -1349,7 +1346,7 @@ footer a:hover {
     opacity: 1;
   }
 }
-#paginas.insinuar > .pagina {
+#paginas.insinuar {
   animation: insinuar 1.4s ease-in-out;
 }
 /* Celular acostado: la barra en dos filas para dejar sitio a las páginas */
