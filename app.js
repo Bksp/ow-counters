@@ -744,20 +744,37 @@ document.addEventListener(
   },
   { capture: true, passive: true },
 );
+// Si el navegador no deja cancelar su clic (por ejemplo mientras termina un deslizamiento),
+// el clic propio se hace igual y el del navegador, si llega, se ignora.
+let clicHecho = null;
 document.addEventListener(
   "touchend",
   (evento) => {
     const inicio = toqueCorto;
     toqueCorto = null;
     const [toque] = evento.changedTouches;
-    if (!inicio || !toque || !enCelular.matches || !evento.cancelable) return;
+    if (!inicio || !toque || !enCelular.matches) return;
     const movido = Math.hypot(toque.clientX - inicio.x, toque.clientY - inicio.y);
     if (movido > 10 || Date.now() - inicio.hora > 700) return;
-    if (!inicio.target.closest?.(TOCABLE) || inicio.target.closest("input, textarea")) return;
-    evento.preventDefault();
-    inicio.target.click();
+    // El clic va al botón o enlace, aunque el dedo haya caído sobre su icono
+    const elemento = inicio.target.closest?.(TOCABLE);
+    if (!elemento || inicio.target.closest("input, textarea")) return;
+    if (evento.cancelable) evento.preventDefault();
+    else clicHecho = { elemento, hasta: Date.now() + 800 };
+    elemento.click();
   },
   { capture: true, passive: false },
+);
+document.addEventListener(
+  "click",
+  (evento) => {
+    if (!evento.isTrusted || !clicHecho || Date.now() > clicHecho.hasta) return;
+    if (!clicHecho.elemento.contains(evento.target)) return;
+    clicHecho = null;
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+  },
+  { capture: true },
 );
 
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
