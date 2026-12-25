@@ -582,9 +582,29 @@ button .hexagono {
 #resultado {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
+}
+/* Escritorio: los enfrentamientos al medio, entre tu equipo y los rivales */
+@media (min-width: 901px) {
+  #resultado > .propia {
+    order: 1;
+  }
+  #resultado > .caja-cruces {
+    order: 2;
+  }
+  #resultado > .caja:not(.propia, .caja-cruces) {
+    order: 3;
+  }
+  /* Las tres tarjetas miden lo mismo: las filas de los rivales se reparten el alto */
+  #resultado > .caja:not(.propia, .caja-cruces) {
+    display: flex;
+    flex-direction: column;
+  }
+  #resultado > .caja:not(.propia, .caja-cruces) > .enfrentamiento {
+    flex: 1;
+  }
 }
 /* Avisos: siempre en el centro del espacio libre */
 #resultado:has(.aviso) {
