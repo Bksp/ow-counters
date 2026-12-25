@@ -614,21 +614,21 @@ button .hexagono {
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
 }
+/* Los equipos reutilizan las medidas de Equipo recomendado, en escritorio y en celular: el
+   mismo espacio arriba y los puntos en una franja del alto de sus iconos de clase, así
+   puntos, retratos y nombres quedan a la misma altura que en esa tarjeta */
+.alineacion:not(.recomendada) {
+  padding-top: 0.7rem;
+}
+.alineacion:not(.recomendada) .puntos {
+  height: 1rem;
+  align-items: center;
+}
 /* Escritorio: los enfrentamientos al medio, entre tu equipo y los rivales */
 @media (min-width: 901px) {
   /* Los retratos de los equipos, del mismo tamaño que los de Equipo recomendado */
-  /* Los equipos reutilizan las medidas de Equipo recomendado: mismo retrato, el mismo
-     espacio arriba y los puntos en una franja del alto de sus iconos de clase, así
-     puntos, retratos y nombres quedan a la misma altura en las tres tarjetas */
-  .alineacion:not(.recomendada) {
-    padding-top: 0.7rem;
-  }
   .alineacion:not(.recomendada) .hexagono {
     width: 4.12rem;
-  }
-  .alineacion:not(.recomendada) .puntos {
-    height: 1rem;
-    align-items: center;
   }
   #resultado > .propia {
     order: 1;
