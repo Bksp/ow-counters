@@ -59,7 +59,7 @@ const icono = (rol) =>
   `<svg class="icono" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[rol]}</svg>`;
 
 const retrato = (heroe) =>
-  `<img src="img/${normalizar(heroe)}.png" alt="" onerror="this.remove()">`;
+  `<img src="img/${normalizar(heroe)}.png" alt="" draggable="false" onerror="this.remove()">`;
 
 const countersDe = (heroe) => COUNTERS[heroe] || [];
 
@@ -571,13 +571,22 @@ selectores.forEach((selector) => {
     },
     { passive: true },
   );
+  // Si el rol cabe entero, el navegador no hace nada con el gesto: ni scroll, ni arrastrar
+  // la imagen, ni seleccionar. Así no queda nada en curso que se coma el toque siguiente.
   selector.addEventListener(
     "touchmove",
-    ({ touches: [toque] }) => {
+    (evento) => {
+      const [toque] = evento.touches;
       if (toque) ultimo = { x: toque.clientX, y: toque.clientY };
+      const cabe = selector.querySelector(".rol.visible")?.classList.contains("cabe");
+      if (enCelular.matches && cabe && evento.cancelable) evento.preventDefault();
     },
-    { passive: true },
+    { passive: false },
   );
+  // Mantener apretado un héroe no abre el menú de la imagen
+  selector.addEventListener("contextmenu", (evento) => {
+    if (enCelular.matches) evento.preventDefault();
+  });
   const soltar = ({ changedTouches: [toque] }) => {
     if (!inicio || !enCelular.matches) return;
     const fin = toque ? { x: toque.clientX, y: toque.clientY } : ultimo;

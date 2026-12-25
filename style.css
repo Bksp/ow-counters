@@ -976,6 +976,9 @@ footer a:hover {
   }
   .pagina .selector {
     position: relative;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     flex: 1;
     min-height: 0;
     padding-block: 0;
