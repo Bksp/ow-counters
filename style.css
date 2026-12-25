@@ -1494,6 +1494,24 @@ footer a:hover {
   fill: #ff7468;
   background: #8c0f0899;
 }
+/* Escritorio: retratos más chicos para que cinco por lado no agranden la tarjeta ni
+   obliguen a achicar toda la página */
+@media (min-width: 901px) {
+  .cruces {
+    padding-block: 0.5rem 0.2rem;
+  }
+  .cruces .lado {
+    gap: 0.15rem;
+  }
+  .cruces .mini {
+    gap: 0.1rem;
+    font-size: 0.75rem;
+  }
+  .cruces .cuadro {
+    width: 2.5rem;
+    height: 2.85rem;
+  }
+}
 .cruces .aliado {
   --marco: var(--equipo);
 }
