@@ -1208,6 +1208,8 @@ footer a:hover {
   .propia .linea {
     display: grid;
     grid-template-columns: minmax(4.8rem, 6rem) 11rem;
+    align-items: center;
+    min-height: 3.2rem;
     --hueco: 0.7rem;
   }
   .propia .linea .grupo {
@@ -1219,8 +1221,6 @@ footer a:hover {
       grid-template-columns: minmax(4.8rem, 6rem) 10.3rem;
       --hueco: 0.35rem;
     }
-    align-items: center;
-    min-height: 3.2rem;
   }
   .enfrentamiento > .mini {
     flex-direction: column;
