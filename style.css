@@ -1473,7 +1473,7 @@ footer a:hover {
 .cruces .lado {
   display: grid;
   grid-template-rows: repeat(var(--filas), 1fr);
-  gap: 0.4rem;
+  gap: 0.1rem;
   align-items: center;
 }
 /* Retratos en hexágono, con borde del color de su equipo */
@@ -1506,8 +1506,11 @@ footer a:hover {
   .cruces {
     padding-block: 0.5rem 0.2rem;
   }
+  /* Las filas se juntan al centro en vez de repartirse todo el alto */
   .cruces .lado {
-    gap: 0.15rem;
+    grid-template-rows: repeat(var(--filas), auto);
+    align-content: center;
+    gap: 1.2rem;
   }
   .cruces .mini {
     gap: 0.1rem;
