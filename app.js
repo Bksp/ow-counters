@@ -349,13 +349,13 @@ function trazarCruces() {
       );
     const izquierda = altura("propio");
     const derecha = altura("rival");
-    // Las líneas salen del borde de cada retrato, no del borde de la zona de líneas
+    // Las líneas empiezan y terminan a 10px del borde de cada retrato, igual en ambos lados
     const borde = {};
     for (const fila of contenedor.querySelectorAll("[data-cruce]")) {
       const cuadro = fila.querySelector(".cuadro").getBoundingClientRect();
       const propio = fila.closest(".propio");
       borde[`${propio ? "p" : "r"}:${fila.dataset.cruce}`] =
-        (propio ? cuadro.right : cuadro.left) - marco.left;
+        (propio ? cuadro.right + 10 : cuadro.left - 10) - marco.left;
     }
     const w = marco.width;
     const lineas = [];
