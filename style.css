@@ -1586,9 +1586,10 @@ footer a:hover {
     gap: 0.1rem;
     font-size: 0.75rem;
   }
+  /* Del mismo tamaño que los héroes de las otras tarjetas */
   .cruces .cuadro {
-    width: 2.5rem;
-    height: 2.85rem;
+    width: 2.9rem;
+    height: 3.2rem;
   }
 }
 .cruces .aliado {

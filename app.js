@@ -363,7 +363,7 @@ function trazarCruces() {
     // para que no se crucen. Así, dos héroes frente a frente se unen con una línea recta.
     const centros = Object.values(izquierda).concat(Object.values(derecha)).sort((x, y) => x - y);
     const fila = Math.max(...centros.slice(1).map((y, i) => y - centros[i]).filter((d) => d > 8), 40);
-    const paso = Math.min(9, Math.min(fila, marco.height) / 7);
+    const paso = Math.min(6, Math.min(fila, marco.height) / 9);
     const repartir = (lado, alturaPropia, alturaOtra, otro) => {
       const grupos = {};
       for (const l of lineas) (grupos[l[lado]] ??= []).push(l);
