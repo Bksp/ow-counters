@@ -1623,17 +1623,15 @@ footer a:hover {
     stroke-width: 2;
   }
 }
-/* Contra cada enemigo: el enemigo con el nombre debajo, como sus counters. Su retrato es
-   0.3rem más alto: los counters bajan eso mismo, así los nombres quedan a la misma altura y
-   el contenido sigue centrado en la fila */
-.caja:not(.propia) > .enfrentamiento > .mini {
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 3.7rem;
-  font-size: 0.85rem;
+/* Contra cada enemigo, igual que Tu equipo, uno por uno: el enemigo con su nombre al lado
+   (debajo en celular) y sus counters solo con el retrato */
+.caja-rivales .minis {
+  gap: 0.5rem 0.7rem;
 }
-.caja:not(.propia) > .enfrentamiento > .minis {
-  padding-top: 0.3rem;
+.caja-rivales .minis .mini {
+  gap: 0;
+  min-width: 0;
+  font-size: 0;
 }
 /* Equipo recomendado y mejores picks: retratos en hexágono, con borde del color del puntaje */
 .caja.destacada .cuadro {
