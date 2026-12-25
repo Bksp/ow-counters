@@ -821,6 +821,39 @@ button .hexagono {
     #ffffff05
   );
 }
+/* Las filas repiten los cortes de la tarjeta: la primera arriba a la derecha, la última
+   abajo a la izquierda y, si hay una sola, los dos */
+.caja > .enfrentamiento {
+  --corte-fila: 14px;
+}
+.caja > .enfrentamiento:first-of-type::before {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte-fila)) 0,
+    100% var(--corte-fila),
+    100% 100%,
+    0 100%
+  );
+}
+.caja > .enfrentamiento:last-of-type::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--corte-fila) 100%,
+    0 calc(100% - var(--corte-fila))
+  );
+}
+.caja > .enfrentamiento:only-of-type::before {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte-fila)) 0,
+    100% var(--corte-fila),
+    100% 100%,
+    var(--corte-fila) 100%,
+    0 calc(100% - var(--corte-fila))
+  );
+}
 .enfrentamiento + .enfrentamiento {
   margin-top: 0.2rem;
 }
