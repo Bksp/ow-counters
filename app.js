@@ -351,10 +351,12 @@ function trazarCruces() {
     // Así ninguna línea sale del mismo punto que otra y no se solapan.
     const propios = Object.keys(izquierda);
     const rivales = Object.keys(derecha);
-    const alto = contenedor.querySelector(".cuadro").getBoundingClientRect().height;
+    // El paso entre puntos sale de la distancia entre filas, para usar todo el alto disponible
+    const centros = Object.values(izquierda).concat(Object.values(derecha)).sort((x, y) => x - y);
+    const fila = Math.max(...centros.slice(1).map((y, i) => y - centros[i]).filter((d) => d > 8), 40);
     // Los puntos de tu equipo y los de los rivales quedan a medio paso entre sí, para que
     // dos héroes en la misma fila nunca tengan una línea a la misma altura.
-    const paso = Math.min(9, (alto * 0.85) / 4);
+    const paso = Math.min(14, Math.min(fila, marco.height) / 5);
     const punto = (orden, total) => (orden - (total - 1) / 2) * paso;
     for (const l of lineas) {
       const ambas = lineas.some((o) => o !== l && o.propio === l.propio && o.rival === l.rival);
@@ -364,30 +366,35 @@ function trazarCruces() {
     }
     // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
     // las rojas salen de los rivales y doblan en la derecha, así el peso queda parejo.
-    // Cada una dobla en un punto distinto para que no se encimen.
-    const doblez = (i, total) => (total > 1 ? i / (total - 1) : 0.5);
-    const ganas = lineas.filter((l) => l.gana);
-    const pierdes = lineas.filter((l) => !l.gana);
-    ganas.forEach((l, i) => (l.x = w * (0.08 + 0.38 * doblez(i, ganas.length))));
-    pierdes.forEach((l, i) => (l.x = w * (0.92 - 0.38 * doblez(i, pierdes.length))));
-    // Los iconos van al centro del tramo largo; los de un mismo héroe se separan entre sí
-    const separar = (grupo, centro) => {
-      const medio = grupo.reduce((suma, l) => suma + centro(l), 0) / grupo.length;
-      grupo.forEach((l, k) => (l.c = medio + (k - (grupo.length - 1) / 2) * 17));
+    // El icono va al medio del tramo largo. Las líneas con iconos a alturas parecidas doblan
+    // lejos una de otra, así sus iconos tampoco se pisan.
+    const ganas = lineas.filter((l) => l.gana).sort((x, y) => x.b - y.b);
+    const pierdes = lineas.filter((l) => !l.gana).sort((x, y) => x.a - y.a);
+    const intercalar = (total) => {
+      const mitad = Math.ceil(total / 2);
+      return [...Array(total).keys()].map((i) => (i % 2 ? mitad + (i - 1) / 2 : i / 2));
     };
-    Object.values(Object.groupBy(ganas, (l) => l.rival)).forEach((g) => separar(g, (l) => (l.x + w) / 2));
-    Object.values(Object.groupBy(pierdes, (l) => l.propio)).forEach((g) => separar(g, (l) => l.x / 2));
+    const doblez = (i, total) => (total > 1 ? i / (total - 1) : 0.5);
+    intercalar(ganas.length).forEach((orden, i) => {
+      ganas[i].x = w * (0.08 + 0.38 * doblez(orden, ganas.length));
+    });
+    intercalar(pierdes.length).forEach((orden, i) => {
+      pierdes[i].x = w * (0.92 - 0.38 * doblez(orden, pierdes.length));
+    });
+    const r = Math.min(4.5, paso / 2.6);
     const trazos = [];
-    for (const { a, b, x, c } of ganas) {
+    for (const { a, b, x } of ganas) {
+      const c = (x + w) / 2;
       trazos.push(
         `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
-        `<polygon class="gana" points="${c + 6},${b} ${c - 5},${b - 5.5} ${c - 5},${b + 5.5}"/>`,
+        `<polygon class="gana" points="${c + r * 1.2},${b} ${c - r},${b - r * 1.15} ${c - r},${b + r * 1.15}"/>`,
       );
     }
-    for (const { a, b, x, c } of pierdes) {
+    for (const { a, b, x } of pierdes) {
+      const c = x / 2;
       trazos.push(
         `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
-        `<path class="pierde x" d="M${c - 4.5},${a - 4.5} l9,9 m0,-9 l-9,9"/>`,
+        `<path class="pierde x" d="M${c - r},${a - r} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}"/>`,
       );
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);

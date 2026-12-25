@@ -1429,6 +1429,7 @@ footer a:hover {
 /* Enfrentamientos: dos columnas parejas y líneas rectas entre ellas */
 .cruces {
   display: grid;
+  padding-block: 0.9rem 0.4rem;
   grid-template-columns: auto minmax(4rem, 1fr) auto;
   align-items: stretch;
 }
