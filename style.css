@@ -1569,3 +1569,27 @@ footer a:hover {
   margin-bottom: 0.3rem;
   font-size: 0.85rem;
 }
+/* Equipo recomendado y mejores picks: retratos en hexágono, con borde del color del puntaje */
+.caja.destacada .cuadro {
+  isolation: isolate;
+  height: 3.2rem;
+  background: none;
+  border: 0;
+}
+.caja.destacada .cuadro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--marco, #cfc6da);
+}
+.caja.destacada .cuadro::before,
+.caja.destacada .cuadro img {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.caja.destacada .cuadro img {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  margin: 2px;
+  background: linear-gradient(#6b5b7c, #2a1b38);
+}
