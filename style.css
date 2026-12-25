@@ -389,6 +389,9 @@ footer {
   display: flex;
   gap: 0.25rem;
 }
+.puntos i.parejo {
+  --marco: #6f6480;
+}
 .puntos i {
   width: 0.7rem;
   height: 0.7rem;
