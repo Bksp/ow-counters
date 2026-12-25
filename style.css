@@ -816,8 +816,8 @@ button .hexagono {
 }
 .cuadro b {
   position: absolute;
-  top: -4px;
-  right: -8px;
+  top: -3px;
+  right: -4px;
   padding: 0 0.3rem;
   color: #17101d;
   background: var(--marco, #cfc6da);
@@ -1624,8 +1624,8 @@ footer a:hover {
 }
 .recomendada .con-nota b {
   position: absolute;
-  top: -2px;
-  right: -6px;
+  top: 12%;
+  right: -2px;
   padding: 0 0.3rem;
   font-style: normal;
   color: #17101d;
@@ -1634,4 +1634,10 @@ footer a:hover {
   font-size: 0.8rem;
   line-height: 1.2;
   transform: skewX(-14deg);
+}
+/* En los hexágonos el número se monta sobre el borde de arriba a la derecha */
+.enfrentamiento > .mini .cuadro b,
+.caja.destacada .cuadro b {
+  top: 10%;
+  right: -4px;
 }
