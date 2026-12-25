@@ -1610,13 +1610,24 @@ footer a:hover {
   background: var(--marco, #cfc6da);
 }
 .recomendada .puntos {
-  align-items: center;
-  gap: 0.25rem;
   font-size: 1rem;
-  font-style: normal;
 }
-.recomendada .puntos b {
+/* El puntaje va en la esquina del hexágono, fuera de su recorte */
+.recomendada .con-nota {
+  position: relative;
+  width: 4.6rem;
+  max-width: 95%;
+}
+.recomendada .con-nota .hexagono {
+  width: 100%;
+  max-width: none;
+}
+.recomendada .con-nota b {
+  position: absolute;
+  top: -2px;
+  right: -6px;
   padding: 0 0.3rem;
+  font-style: normal;
   color: #17101d;
   background: var(--marco, #cfc6da);
   border-radius: 2px;

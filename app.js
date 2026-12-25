@@ -291,7 +291,7 @@ function mejoresPicks() {
   );
 }
 
-// Misma tarjeta que los equipos de arriba: los 5 en una fila, con la clase y el puntaje encima
+// Misma tarjeta que los equipos de arriba: los 5 en una fila, la clase encima y el puntaje en la esquina
 function equipoRecomendado() {
   const puestos = Object.entries(CUPOS).flatMap(([rol, cupo]) =>
     ordenar(HEROES[rol])
@@ -300,9 +300,9 @@ function equipoRecomendado() {
         const puntos = puntaje(heroe);
         return `
           <div class="puesto ${tono(puntos)}" title="${heroe}: ${signo(puntos)}">
-            <span class="hexagono">${retrato(heroe)}</span>
+            <span class="con-nota"><span class="hexagono">${retrato(heroe)}</span><b>${signo(puntos)}</b></span>
             <span class="nombre">${heroe}</span>
-            <span class="puntos">${icono(rol)}<b>${signo(puntos)}</b></span>
+            <span class="puntos">${icono(rol)}</span>
           </div>`;
       }),
   );
