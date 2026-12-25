@@ -851,7 +851,13 @@ footer a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0.35rem 0.2rem;
+  gap: 0.5rem 0.7rem;
+}
+/* Aquí los héroes van sin nombre: solo el retrato, a la altura de las etiquetas */
+.propia .grupo .mini {
+  gap: 0;
+  min-width: 0;
+  font-size: 0;
 }
 /* Escritorio: héroe, etiqueta, héroes, etiqueta, héroes, en columnas compartidas por todas las filas */
 @media (min-width: 901px) {
