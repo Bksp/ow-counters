@@ -657,7 +657,6 @@ button .hexagono {
   }
   /* El título no se estira: solo las filas se reparten el alto, hasta un máximo */
   .caja.propia {
-    grid-auto-rows: minmax(auto, 5.4rem);
     align-content: start;
   }
   .caja.propia {
@@ -942,8 +941,10 @@ footer a:hover {
 @media (min-width: 901px) {
   .caja.propia {
     display: grid;
-    grid-template-columns: auto auto auto auto minmax(11.5rem, 1fr);
-    column-gap: 0.7rem;
+    /* Los counters tienen sitio para dos por línea y, si sobra, todos en una; las opciones
+       se quedan con el resto */
+    grid-template-columns: auto auto minmax(6.4rem, max-content) auto minmax(10rem, 1fr);
+    column-gap: 0.5rem;
   }
   .propia > * {
     grid-column: 1 / -1;
@@ -958,7 +959,25 @@ footer a:hover {
     display: contents;
   }
   .propia .linea + .linea .etiqueta {
-    margin-left: 0.8rem;
+    margin-left: 0.3rem;
+  }
+  /* Filas rectas: ya no necesitan el margen que dejaba sitio a la inclinación */
+  .propia .enfrentamiento {
+    margin-inline: 0;
+  }
+  .propia .enfrentamiento > .mini {
+    gap: 0.4rem;
+    min-width: max-content;
+  }
+  .propia .enfrentamiento > .mini .cuadro {
+    flex-shrink: 0;
+  }
+  .propia .grupo {
+    column-gap: 0.3rem;
+  }
+  /* Las opciones (hasta tres) siempre en una línea */
+  .propia .linea + .linea .grupo {
+    flex-wrap: nowrap;
   }
 }
 
