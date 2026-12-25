@@ -372,62 +372,36 @@ function trazarCruces() {
     };
     repartir("propio", "ya", "yb", "rival");
     repartir("rival", "yb", "ya", "propio");
-    // Dos tramos largos a la misma altura se pisarían: el segundo se corre medio paso
-    const ocupadas = [];
-    for (const l of lineas) {
-      const largo = () => (l.gana ? l.b : l.a);
-      while (ocupadas.some((y) => Math.abs(y - largo()) < paso / 3)) {
-        if (l.gana) l.b += paso / 2;
-        else l.a += paso / 2;
-      }
-      ocupadas.push(largo());
-    }
-    // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
-    // las rojas salen de los rivales y doblan en la derecha, así el peso queda parejo.
-    // El tramo largo pasa siempre por el medio, donde va el icono.
-    const ganas = lineas.filter((l) => l.gana).sort((x, y) => x.b - y.b);
-    const pierdes = lineas.filter((l) => !l.gana).sort((x, y) => x.a - y.a);
-    const intercalar = (total) => {
-      const mitad = Math.ceil(total / 2);
-      return [...Array(total).keys()].map((i) => (i % 2 ? mitad + (i - 1) / 2 : i / 2));
-    };
-    const doblez = (i, total) => (total > 1 ? i / (total - 1) : 0.5);
-    intercalar(ganas.length).forEach((orden, i) => {
-      ganas[i].x = w * (0.08 + 0.38 * doblez(orden, ganas.length));
-    });
-    intercalar(pierdes.length).forEach((orden, i) => {
-      pierdes[i].x = w * (0.92 - 0.38 * doblez(orden, pierdes.length));
-    });
+    // Líneas rectas de punto a punto. El icono va al medio de la línea; si dos iconos
+    // quedarían encimados, uno se corre a lo largo de su línea.
     const r = Math.min(4.5, paso / 2.6);
-    const trazos = [];
-    // Los iconos van al medio, entre ambos equipos
-    const c = w / 2;
-    const recta = (a, b) => Math.abs(a - b) < 0.5;
-    // Si dos iconos quedan casi a la misma altura, uno se corre hacia su tramo largo
+    const sobre = (l, t) => [t * w, l.a + t * (l.b - l.a)];
     const puestos = [];
-    for (const l of [...lineas].sort((x, y) => (x.gana ? x.b : x.a) - (y.gana ? y.b : y.a))) {
-      const y = l.gana ? l.b : l.a;
-      l.c = c;
-      while (puestos.some((p) => Math.abs(p.y - y) < 3.4 * r && Math.abs(p.c - l.c) < 3 * r)) {
-        l.c += l.gana ? 3 * r : -3 * r;
+    for (const l of [...lineas].sort((x, y) => x.a + x.b - (y.a + y.b))) {
+      l.t = 0.5;
+      const choca = () => {
+        const [x, y] = sobre(l, l.t);
+        return puestos.some(([px, py]) => Math.hypot(px - x, py - y) < 3.2 * r);
+      };
+      for (let i = 1; choca() && i < 8; i++) l.t = 0.5 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.08;
+      puestos.push(sobre(l, l.t));
+    }
+    const trazos = [];
+    for (const l of lineas) {
+      const [x, y] = sobre(l, l.t);
+      const clase = l.gana ? "gana" : "pierde";
+      trazos.push(`<line class="${clase}" x1="0" y1="${l.a}" x2="${w}" y2="${l.b}"/>`);
+      if (l.gana) {
+        // La flecha apunta hacia el rival, en el sentido de la línea
+        const angulo = (Math.atan2(l.b - l.a, w) * 180) / Math.PI;
+        trazos.push(
+          `<polygon class="gana" transform="translate(${x} ${y}) rotate(${angulo})" points="${r * 1.2},0 ${-r},${-r * 1.15} ${-r},${r * 1.15}"/>`,
+        );
+      } else {
+        trazos.push(
+          `<path class="pierde x" d="M${x - r},${y - r} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}"/>`,
+        );
       }
-      puestos.push({ y, c: l.c });
-    }
-    for (const { a, b, x, c } of ganas) {
-      trazos.push(
-        recta(a, b)
-          ? `<polyline class="gana" points="0,${b} ${w},${b}"/>`
-          : `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
-        `<polygon class="gana" points="${c + r * 1.2},${b} ${c - r},${b - r * 1.15} ${c - r},${b + r * 1.15}"/>`,
-      );
-    }
-    for (const { a, b, x, c } of pierdes) {
-      trazos.push(
-        recta(a, b)
-          ? `<polyline class="pierde" points="${w},${a} 0,${a}"/>`
-          : `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
-        `<path class="pierde x" d="M${c - r},${a - r} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}"/>`,
-      );
     }
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
     svg.innerHTML = trazos.join("");
