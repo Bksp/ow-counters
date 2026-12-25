@@ -1074,7 +1074,7 @@ footer a:hover {
   /* Tres puntos para saber en qué rol se está: a la izquierda en tu equipo, a la derecha en rivales */
   .puntos-rol {
     position: absolute;
-    top: 50%;
+    top: var(--centro-puntos, 50%);
     left: 0;
     z-index: 4;
     display: flex;

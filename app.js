@@ -618,6 +618,28 @@ function ajustarRol(rol) {
     }
   }
   rol.classList.toggle("cabe", rol.scrollHeight <= rol.clientHeight + 1);
+  alinearAlMedio(rol);
+}
+
+// En celular los héroes y los puntos quedan a media altura de la página, como la pestaña
+// de estadísticas, siempre que quepan; si no, lo más cerca posible.
+function alinearAlMedio(rol) {
+  const filas = rol.querySelectorAll(".fila");
+  const primera = filas[0];
+  const ultima = filas[filas.length - 1];
+  const selector = rol.closest(".selector");
+  primera.style.marginTop = "";
+  selector.style.removeProperty("--centro-puntos");
+  if (!enCelular.matches || !rol.classList.contains("cabe")) return;
+  const pagina = rol.closest(".pagina").getBoundingClientRect();
+  const arriba = primera.getBoundingClientRect().top;
+  const abajo = ultima.getBoundingClientRect().bottom;
+  const libre = parseFloat(getComputedStyle(primera).marginTop);
+  const corrimiento = (pagina.top + pagina.bottom) / 2 - (arriba + abajo) / 2;
+  const margen = Math.min(Math.max(libre + corrimiento, 0), 2 * libre);
+  primera.style.marginTop = `${margen}px`;
+  const centro = (arriba + abajo) / 2 + margen - libre - selector.getBoundingClientRect().top;
+  selector.style.setProperty("--centro-puntos", `${centro}px`);
 }
 addEventListener("resize", () =>
   document.querySelectorAll(".rol.visible").forEach(ajustarRol),
