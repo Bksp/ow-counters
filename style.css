@@ -390,8 +390,8 @@ footer {
   gap: 0.25rem;
 }
 .puntos i {
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 0.7rem;
+  height: 0.7rem;
   background: var(--marco);
   border-radius: 50%;
   box-shadow: 0 0 6px var(--marco);
@@ -616,6 +616,10 @@ button .hexagono {
 }
 /* Escritorio: los enfrentamientos al medio, entre tu equipo y los rivales */
 @media (min-width: 901px) {
+  /* Los retratos de los equipos, del mismo tamaño que los de Equipo recomendado */
+  .alineacion:not(.recomendada) .hexagono {
+    width: 4.12rem;
+  }
   #resultado > .propia {
     order: 1;
   }
