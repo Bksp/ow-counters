@@ -347,16 +347,19 @@ function trazarCruces() {
         if (countersDe(propio).includes(rival)) lineas.push({ gana: false, propio, rival, ya, yb });
       }
     }
-    // Varias líneas en un mismo retrato llegan a alturas distintas, ordenadas hacia donde van
-    const repartir = (clave, hacia, punta) => {
-      const grupos = Object.groupBy(lineas, (l) => l[clave]);
-      for (const grupo of Object.values(grupos)) {
-        grupo.sort((x, y) => x[hacia] - y[hacia] || x.gana - y.gana);
-        grupo.forEach((l, k) => (l[punta] = l[hacia === "yb" ? "ya" : "yb"] + (k - (grupo.length - 1) / 2) * 7));
-      }
-    };
-    repartir("propio", "yb", "a");
-    repartir("rival", "ya", "b");
+    // Cada retrato tiene un punto fijo por cada héroe del otro lado, en el mismo orden.
+    // Así ninguna línea sale del mismo punto que otra y no se solapan.
+    const propios = Object.keys(izquierda);
+    const rivales = Object.keys(derecha);
+    const alto = contenedor.querySelector(".cuadro").getBoundingClientRect().height;
+    const punto = (orden, total) =>
+      total > 1 ? (orden - (total - 1) / 2) * Math.min(7, (alto * 0.7) / (total - 1)) : 0;
+    for (const l of lineas) {
+      const ambas = lineas.some((o) => o !== l && o.propio === l.propio && o.rival === l.rival);
+      const corrido = ambas ? (l.gana ? -2 : 2) : 0;
+      l.a = l.ya + punto(rivales.indexOf(l.rival), rivales.length) + corrido;
+      l.b = l.yb + punto(propios.indexOf(l.propio), propios.length) + corrido;
+    }
     const ganas = lineas.filter((l) => l.gana).map((l) => [l.a, l.b]);
     const pierdes = lineas.filter((l) => !l.gana).map((l) => [l.a, l.b]);
     // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
