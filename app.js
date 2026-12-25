@@ -352,37 +352,44 @@ function trazarCruces() {
     const propios = Object.keys(izquierda);
     const rivales = Object.keys(derecha);
     const alto = contenedor.querySelector(".cuadro").getBoundingClientRect().height;
-    const punto = (orden, total) =>
-      total > 1 ? (orden - (total - 1) / 2) * Math.min(7, (alto * 0.7) / (total - 1)) : 0;
+    // Los puntos de tu equipo y los de los rivales quedan a medio paso entre sí, para que
+    // dos héroes en la misma fila nunca tengan una línea a la misma altura.
+    const paso = Math.min(9, (alto * 0.85) / 4);
+    const punto = (orden, total) => (orden - (total - 1) / 2) * paso;
     for (const l of lineas) {
       const ambas = lineas.some((o) => o !== l && o.propio === l.propio && o.rival === l.rival);
-      const corrido = ambas ? (l.gana ? -2 : 2) : 0;
-      l.a = l.ya + punto(rivales.indexOf(l.rival), rivales.length) + corrido;
-      l.b = l.yb + punto(propios.indexOf(l.propio), propios.length) + corrido;
+      const corrido = ambas && l.gana ? -paso / 4 : ambas ? paso / 4 : 0;
+      l.a = l.ya + punto(rivales.indexOf(l.rival), rivales.length) - paso / 4 + corrido;
+      l.b = l.yb + punto(propios.indexOf(l.propio), propios.length) + paso / 4 - corrido;
     }
-    const ganas = lineas.filter((l) => l.gana).map((l) => [l.a, l.b]);
-    const pierdes = lineas.filter((l) => !l.gana).map((l) => [l.a, l.b]);
     // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
     // las rojas salen de los rivales y doblan en la derecha, así el peso queda parejo.
-    // Cada una dobla a una altura distinta para que no se encimen.
+    // Cada una dobla en un punto distinto para que no se encimen.
     const doblez = (i, total) => (total > 1 ? i / (total - 1) : 0.5);
+    const ganas = lineas.filter((l) => l.gana);
+    const pierdes = lineas.filter((l) => !l.gana);
+    ganas.forEach((l, i) => (l.x = w * (0.08 + 0.38 * doblez(i, ganas.length))));
+    pierdes.forEach((l, i) => (l.x = w * (0.92 - 0.38 * doblez(i, pierdes.length))));
+    // Los iconos van al centro del tramo largo; los de un mismo héroe se separan entre sí
+    const separar = (grupo, centro) => {
+      const medio = grupo.reduce((suma, l) => suma + centro(l), 0) / grupo.length;
+      grupo.forEach((l, k) => (l.c = medio + (k - (grupo.length - 1) / 2) * 17));
+    };
+    Object.values(Object.groupBy(ganas, (l) => l.rival)).forEach((g) => separar(g, (l) => (l.x + w) / 2));
+    Object.values(Object.groupBy(pierdes, (l) => l.propio)).forEach((g) => separar(g, (l) => l.x / 2));
     const trazos = [];
-    ganas.forEach(([a, b], i) => {
-      const x = w * (0.12 + 0.3 * doblez(i, ganas.length));
-      const c = (x + w) / 2;
+    for (const { a, b, x, c } of ganas) {
       trazos.push(
         `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
-        `<polygon class="gana" points="${c + 7},${b} ${c - 5},${b - 6.5} ${c - 5},${b + 6.5}"/>`,
+        `<polygon class="gana" points="${c + 6},${b} ${c - 5},${b - 5.5} ${c - 5},${b + 5.5}"/>`,
       );
-    });
-    pierdes.forEach(([a, b], i) => {
-      const x = w * (0.88 - 0.3 * doblez(i, pierdes.length));
-      const c = x / 2;
+    }
+    for (const { a, b, x, c } of pierdes) {
       trazos.push(
         `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
-        `<path class="pierde x" d="M${c - 5},${a - 5} l10,10 m0,-10 l-10,10"/>`,
+        `<path class="pierde x" d="M${c - 4.5},${a - 4.5} l9,9 m0,-9 l-9,9"/>`,
       );
-    });
+    }
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
     svg.innerHTML = trazos.join("");
   }

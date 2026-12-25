@@ -1472,3 +1472,8 @@ footer a:hover {
   stroke-width: 3.5;
   stroke-linecap: square;
 }
+@media (max-width: 900px) {
+  .trazos polyline {
+    stroke-width: 2;
+  }
+}
