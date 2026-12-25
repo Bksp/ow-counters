@@ -389,8 +389,9 @@ footer {
   display: flex;
   gap: 0.25rem;
 }
+/* El mismo gris claro del borde de un héroe sin ventaja ni desventaja */
 .puntos i.parejo {
-  --marco: #6f6480;
+  --marco: #cfc6da;
 }
 .puntos i {
   width: 0.7rem;
