@@ -604,6 +604,15 @@ button .hexagono {
   }
   #resultado > .caja:not(.propia, .caja-cruces) > .enfrentamiento {
     flex: 1;
+    max-height: 5.4rem;
+  }
+  /* El título no se estira: solo las filas se reparten el alto, hasta un máximo */
+  .caja.propia {
+    grid-auto-rows: minmax(auto, 5.4rem);
+    align-content: start;
+  }
+  .caja.propia {
+    grid-template-rows: auto;
   }
 }
 /* Avisos: siempre en el centro del espacio libre */
@@ -736,7 +745,9 @@ button .hexagono {
   margin: 0 0.5rem;
   padding: 0.1rem 0.6rem;
 }
+/* Filas rectas, en celular y escritorio */
 .enfrentamiento::before {
+  transform: none;
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--color) 16%, transparent),
