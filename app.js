@@ -291,16 +291,22 @@ function mejoresPicks() {
   );
 }
 
+// Misma tarjeta que los equipos de arriba: los 5 en una fila, con la clase y el puntaje encima
 function equipoRecomendado() {
-  const grupos = Object.entries(CUPOS).map(
-    ([rol, cupo]) =>
-      `<div class="minis" role="group" aria-label="${rol}">${icono(rol)}${minisConPuntaje(ordenar(HEROES[rol]).slice(0, cupo))}</div>`,
+  const puestos = Object.entries(CUPOS).flatMap(([rol, cupo]) =>
+    ordenar(HEROES[rol])
+      .slice(0, cupo)
+      .map((heroe) => {
+        const puntos = puntaje(heroe);
+        return `
+          <div class="puesto ${tono(puntos)}" title="${heroe}: ${signo(puntos)}">
+            <span class="hexagono">${retrato(heroe)}</span>
+            <span class="nombre">${heroe}</span>
+            <span class="puntos">${icono(rol)}<b>${signo(puntos)}</b></span>
+          </div>`;
+      }),
   );
-  return caja(
-    "Equipo recomendado",
-    `<div class="grupos">${grupos.join("")}</div>`,
-    "destacada",
-  );
+  return `<div class="alineacion recomendada"><h2>Equipo recomendado</h2>${puestos.join("")}</div>`;
 }
 
 // Enfrentamientos: tu equipo a la izquierda y los rivales a la derecha, de Tank a Support.

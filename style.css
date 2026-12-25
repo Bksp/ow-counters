@@ -1593,3 +1593,34 @@ footer a:hover {
   margin: 2px;
   background: linear-gradient(#6b5b7c, #2a1b38);
 }
+/* Equipo recomendado: la tarjeta de los equipos, siempre encendida y sin ser un botón */
+.alineacion.recomendada {
+  --color: var(--destacado);
+  --lado: 0;
+  grid-row: auto;
+  margin: 0;
+  cursor: default;
+}
+.alineacion.recomendada::before {
+  background: color-mix(in srgb, var(--color) 10%, transparent);
+  border-color: var(--color);
+  box-shadow: 0 0 18px -4px var(--color);
+}
+.recomendada .hexagono {
+  background: var(--marco, #cfc6da);
+}
+.recomendada .puntos {
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 1rem;
+  font-style: normal;
+}
+.recomendada .puntos b {
+  padding: 0 0.3rem;
+  color: #17101d;
+  background: var(--marco, #cfc6da);
+  border-radius: 2px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  transform: skewX(-14deg);
+}
