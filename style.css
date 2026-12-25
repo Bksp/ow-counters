@@ -636,11 +636,6 @@ button .hexagono {
   #resultado > .caja-rivales h2::before {
     transform: skewX(14deg);
   }
-  /* Rivales: el enemigo a la derecha y sus counters hacia la izquierda */
-  .caja-rivales .enfrentamiento,
-  .caja-rivales .enfrentamiento > .minis {
-    flex-direction: row-reverse;
-  }
   /* Las tres tarjetas miden lo mismo: las filas de los rivales se reparten el alto */
   #resultado > .caja-rivales {
     display: flex;
