@@ -593,6 +593,11 @@ button .hexagono {
   }
   #resultado > .caja-cruces {
     order: 2;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  #resultado > .caja-cruces .cruces {
+    padding-bottom: 1.15rem;
   }
   #resultado > .caja:not(.propia, .caja-cruces) {
     order: 3;
@@ -1460,7 +1465,8 @@ footer a:hover {
 /* Enfrentamientos: dos columnas parejas y líneas rectas entre ellas */
 .cruces {
   display: grid;
-  padding-block: 0.9rem 0.4rem;
+  /* Arriba ya está el título: así queda el mismo espacio sobre y bajo los retratos */
+  padding-block: 0 0.6rem;
   grid-template-columns: auto minmax(4rem, 1fr) auto;
   align-items: stretch;
 }
