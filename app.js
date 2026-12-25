@@ -303,6 +303,75 @@ function equipoRecomendado() {
   );
 }
 
+// Enfrentamientos: tu equipo a la izquierda y los rivales a la derecha, de Tank a Support.
+// Solo se traza una línea donde hay ventaja: flecha verde si tu héroe le gana a ese rival,
+// X roja si ese rival lo counterea.
+const ORDEN_ROLES = Object.keys(CUPOS);
+const porRol = (heroes) =>
+  [...heroes].sort((a, b) => ORDEN_ROLES.indexOf(rolDe(a)) - ORDEN_ROLES.indexOf(rolDe(b)));
+
+function cruces() {
+  if (!equipo.size || !enemigos.size) return "";
+  const filas = Math.max(equipo.size, enemigos.size);
+  const columna = (heroes, lado) =>
+    `<div class="lado ${lado}">${porRol(heroes)
+      .map((heroe) => `<div data-cruce="${heroe}">${mini(heroe, undefined, lado === "propio" ? "aliado" : "rival")}</div>`)
+      .join("")}</div>`;
+  return caja(
+    "Enfrentamientos",
+    `<div class="cruces" style="--filas: ${filas}">${columna(equipo, "propio")}<svg class="trazos" aria-hidden="true"></svg>${columna(enemigos, "rival")}</div>`,
+    "caja-cruces",
+  );
+}
+
+// Las líneas se trazan con las posiciones reales de los retratos, en píxeles
+function trazarCruces() {
+  for (const contenedor of document.querySelectorAll(".cruces")) {
+    const svg = contenedor.querySelector(".trazos");
+    const marco = svg.getBoundingClientRect();
+    if (!marco.width) continue;
+    const altura = (lado) =>
+      Object.fromEntries(
+        [...contenedor.querySelectorAll(`.${lado} [data-cruce]`)].map((fila) => {
+          const cuadro = fila.querySelector(".cuadro").getBoundingClientRect();
+          return [fila.dataset.cruce, cuadro.top + cuadro.height / 2 - marco.top];
+        }),
+      );
+    const izquierda = altura("propio");
+    const derecha = altura("rival");
+    const w = marco.width;
+    const tramo = Math.min(14, w / 6);
+    const trazos = [];
+    for (const [propio, ya] of Object.entries(izquierda)) {
+      for (const [rival, yb] of Object.entries(derecha)) {
+        const gana = countersDe(rival).includes(propio);
+        const pierde = countersDe(propio).includes(rival);
+        if (!gana && !pierde) continue;
+        const corrido = gana && pierde ? 3 : 0;
+        if (gana) {
+          const a = ya - corrido;
+          const b = yb - corrido;
+          trazos.push(
+            `<polyline class="gana" points="0,${a} ${tramo},${a} ${w - tramo},${b} ${w - 9},${b}"/>`,
+            `<polygon class="gana" points="${w},${b} ${w - 10},${b - 5.5} ${w - 10},${b + 5.5}"/>`,
+          );
+        }
+        if (pierde) {
+          const a = ya + corrido;
+          const b = yb + corrido;
+          trazos.push(
+            `<polyline class="pierde" points="${w},${b} ${w - tramo},${b} ${tramo},${a} 13,${a}"/>`,
+            `<path class="pierde x" d="M2,${a - 5} l10,10 M12,${a - 5} l-10,10"/>`,
+          );
+        }
+      }
+    }
+    svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
+    svg.innerHTML = trazos.join("");
+  }
+}
+const observarCruces = new ResizeObserver(trazarCruces);
+
 function pintarResultado() {
   if (!enemigos.size) {
     recomendado.innerHTML = "";
@@ -317,7 +386,10 @@ function pintarResultado() {
 
   recomendado.innerHTML = miRol ? mejoresPicks() : equipoRecomendado();
   resultado.innerHTML =
-    (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
+    cruces() + (miRol ? "" : consejosDeEquipo()) + consejosPorEnemigo();
+  observarCruces.disconnect();
+  document.querySelectorAll(".cruces").forEach((c) => observarCruces.observe(c));
+  trazarCruces();
 }
 
 // El CSS ya ajusta todo a la ventana. Esto cubre combinaciones con textos muy largos.

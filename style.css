@@ -1425,3 +1425,49 @@ footer a:hover {
     translate: 0 -2rem;
   }
 }
+
+/* Enfrentamientos: dos columnas parejas y líneas rectas entre ellas */
+.cruces {
+  display: grid;
+  grid-template-columns: auto minmax(4rem, 1fr) auto;
+  align-items: stretch;
+}
+.cruces .lado {
+  display: grid;
+  grid-template-rows: repeat(var(--filas), 1fr);
+  gap: 0.4rem;
+  align-items: center;
+}
+.cruces .aliado {
+  --marco: var(--equipo);
+}
+.cruces .rival {
+  --marco: var(--enemigo);
+}
+.trazos {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trazos polyline,
+.trazos path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: miter;
+  stroke-linecap: square;
+}
+.trazos .gana {
+  stroke: var(--favor);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--favor) 60%, transparent));
+}
+.trazos polygon.gana {
+  fill: var(--favor);
+  stroke: none;
+}
+.trazos .pierde {
+  stroke: var(--contra);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--contra) 60%, transparent));
+}
+.trazos .x {
+  stroke-width: 3;
+}
