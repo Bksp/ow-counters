@@ -432,9 +432,10 @@ function colocarPaginas() {
   for (const nombre of ORDEN) {
     const elemento = paginaDe(nombre);
     const lugar = lugarDe(nombre);
-    const antes = Number(elemento.style.getPropertyValue("--lugar") || lugar);
-    // La que cruza de un lado al otro pasa por detrás, sin animación
-    elemento.classList.toggle("salta", Math.abs(lugar - antes) > 1);
+    const guardado = elemento.style.getPropertyValue("--lugar");
+    // Al abrir, y la que cruza de un lado al otro, se colocan sin animación
+    const salta = !guardado || Math.abs(lugar - Number(guardado)) > 1;
+    elemento.classList.toggle("salta", salta);
     elemento.style.setProperty("--lugar", lugar);
   }
 }
@@ -689,13 +690,16 @@ setInterval(() => {
   if (tocando || paginas.classList.contains("moviendo")) return;
   asomar(pagina === "equipo" ? "asomar-derecha" : "asomar-izquierda");
 }, 4000);
-const pistaDeslizar = setInterval(() => {
-  if (yaInteractuo) return clearInterval(pistaDeslizar);
+// La primera sale apenas carga la página y después se repite cada 4 segundos
+function pistaDeslizar() {
+  if (yaInteractuo) return clearInterval(repetirPista);
   const vacios = !enemigos.size && !equipo.size;
   if (!viendoEstadisticas() || !vacios) return;
   if (document.hidden || sinAnimaciones.matches) return;
   asomar("insinuar");
-}, 4000);
+}
+setTimeout(pistaDeslizar, 900);
+const repetirPista = setInterval(pistaDeslizar, 4000);
 enCelular.addEventListener("change", () => {
   pagina = enemigos === marcando ? "enemigos" : "equipo";
   actualizar();
