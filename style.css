@@ -1439,6 +1439,30 @@ footer a:hover {
   gap: 0.4rem;
   align-items: center;
 }
+/* Retratos en hexágono, con borde del color de su equipo */
+.cruces .cuadro {
+  width: 3.1rem;
+  height: 3.5rem;
+  padding: 2px;
+  background: var(--marco);
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.cruces .cuadro img,
+.cruces .cuadro .reemplazo {
+  clip-path: inherit;
+  background: #1a0e24;
+}
+.cruces .cuadro .reemplazo {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  padding: 22%;
+  fill: #ff7468;
+  background: #8c0f0899;
+}
 .cruces .aliado {
   --marco: var(--equipo);
 }

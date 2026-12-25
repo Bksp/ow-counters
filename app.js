@@ -83,10 +83,10 @@ const signo = (n) => (n > 0 ? `+${n}` : `${n}`);
 // Verde: a favor de tu equipo. Rojo: en contra.
 const tono = (n) => (n > 0 ? "favor" : n < 0 ? "contra" : "");
 
-const mini = (heroe, puntos, clase = tono(puntos)) => `
+const mini = (heroe, puntos, clase = tono(puntos), encima = "") => `
   <span class="mini ${clase}">
     <span class="cuadro">
-      ${retrato(heroe)}
+      ${retrato(heroe)}${encima}
       ${puntos === undefined ? "" : `<b>${signo(puntos)}</b>`}
     </span>
     ${heroe}
@@ -315,7 +315,11 @@ function cruces() {
   const filas = Math.max(equipo.size, enemigos.size);
   const columna = (heroes, lado) =>
     `<div class="lado ${lado}">${porRol(heroes)
-      .map((heroe) => `<div data-cruce="${heroe}">${mini(heroe, undefined, lado === "propio" ? "aliado" : "rival")}</div>`)
+      .map((heroe) => {
+        // En hexágono, como en las alineaciones, y con el aviso si conviene reemplazarlo
+        const aviso = lado === "propio" && convieneReemplazar(heroe) ? ICONO_REEMPLAZAR : "";
+        return `<div data-cruce="${heroe}">${mini(heroe, undefined, lado === "propio" ? "aliado" : "rival", aviso)}</div>`;
+      })
       .join("")}</div>`;
   return caja(
     "Enfrentamientos",
