@@ -347,27 +347,40 @@ function trazarCruces() {
         if (countersDe(propio).includes(rival)) lineas.push({ gana: false, propio, rival, ya, yb });
       }
     }
-    // Cada retrato tiene un punto fijo por cada héroe del otro lado, en el mismo orden.
-    // Así ninguna línea sale del mismo punto que otra y no se solapan.
-    const propios = Object.keys(izquierda);
-    const rivales = Object.keys(derecha);
-    // El paso entre puntos sale de la distancia entre filas, para usar todo el alto disponible
+    // Cada retrato tiene 5 puntos de salida: el centro y dos a cada lado. Sus líneas usan los
+    // del medio: una sola sale del centro, tres usan el centro y los vecinos; si son pares
+    // quedan parejas a ambos lados del centro. Se ordenan según la altura del otro extremo
+    // para que no se crucen. Así, dos héroes frente a frente se unen con una línea recta.
     const centros = Object.values(izquierda).concat(Object.values(derecha)).sort((x, y) => x - y);
     const fila = Math.max(...centros.slice(1).map((y, i) => y - centros[i]).filter((d) => d > 8), 40);
-    // Los puntos de tu equipo y los de los rivales quedan a medio paso entre sí, para que
-    // dos héroes en la misma fila nunca tengan una línea a la misma altura.
     const paso = Math.min(14, Math.min(fila, marco.height) / 5);
-    const punto = (orden, total) => (orden - (total - 1) / 2) * paso;
+    const repartir = (lado, alturaPropia, alturaOtra, otro) => {
+      const grupos = {};
+      for (const l of lineas) (grupos[l[lado]] ??= []).push(l);
+      for (const suyas of Object.values(grupos)) {
+        suyas.sort((x, y) => x[alturaOtra] - y[alturaOtra] || x[otro].localeCompare(y[otro]) || x.gana - y.gana);
+        const n = suyas.length;
+        const separacion = n > 5 ? (4 * paso) / (n - 1) : paso;
+        suyas.forEach((l, i) => {
+          l[lado === "propio" ? "a" : "b"] = l[alturaPropia] + (i - (n - 1) / 2) * separacion;
+        });
+      }
+    };
+    repartir("propio", "ya", "yb", "rival");
+    repartir("rival", "yb", "ya", "propio");
+    // Dos tramos largos a la misma altura se pisarían: el segundo se corre medio paso
+    const ocupadas = [];
     for (const l of lineas) {
-      const ambas = lineas.some((o) => o !== l && o.propio === l.propio && o.rival === l.rival);
-      const corrido = ambas && l.gana ? -paso / 4 : ambas ? paso / 4 : 0;
-      l.a = l.ya + punto(rivales.indexOf(l.rival), rivales.length) - paso / 4 + corrido;
-      l.b = l.yb + punto(propios.indexOf(l.propio), propios.length) + paso / 4 - corrido;
+      const largo = () => (l.gana ? l.b : l.a);
+      while (ocupadas.some((y) => Math.abs(y - largo()) < paso / 3)) {
+        if (l.gana) l.b += paso / 2;
+        else l.a += paso / 2;
+      }
+      ocupadas.push(largo());
     }
     // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
     // las rojas salen de los rivales y doblan en la derecha, así el peso queda parejo.
-    // El icono va al medio del tramo largo. Las líneas con iconos a alturas parecidas doblan
-    // lejos una de otra, así sus iconos tampoco se pisan.
+    // El tramo largo pasa siempre por el medio, donde va el icono.
     const ganas = lineas.filter((l) => l.gana).sort((x, y) => x.b - y.b);
     const pierdes = lineas.filter((l) => !l.gana).sort((x, y) => x.a - y.a);
     const intercalar = (total) => {
@@ -383,17 +396,32 @@ function trazarCruces() {
     });
     const r = Math.min(4.5, paso / 2.6);
     const trazos = [];
-    for (const { a, b, x } of ganas) {
-      const c = (x + w) / 2;
+    // Los iconos van al medio, entre ambos equipos
+    const c = w / 2;
+    const recta = (a, b) => Math.abs(a - b) < 0.5;
+    // Si dos iconos quedan casi a la misma altura, uno se corre hacia su tramo largo
+    const puestos = [];
+    for (const l of [...lineas].sort((x, y) => (x.gana ? x.b : x.a) - (y.gana ? y.b : y.a))) {
+      const y = l.gana ? l.b : l.a;
+      l.c = c;
+      while (puestos.some((p) => Math.abs(p.y - y) < 3.4 * r && Math.abs(p.c - l.c) < 3 * r)) {
+        l.c += l.gana ? 3 * r : -3 * r;
+      }
+      puestos.push({ y, c: l.c });
+    }
+    for (const { a, b, x, c } of ganas) {
       trazos.push(
-        `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
+        recta(a, b)
+          ? `<polyline class="gana" points="0,${b} ${w},${b}"/>`
+          : `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
         `<polygon class="gana" points="${c + r * 1.2},${b} ${c - r},${b - r * 1.15} ${c - r},${b + r * 1.15}"/>`,
       );
     }
-    for (const { a, b, x } of pierdes) {
-      const c = x / 2;
+    for (const { a, b, x, c } of pierdes) {
       trazos.push(
-        `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
+        recta(a, b)
+          ? `<polyline class="pierde" points="${w},${a} 0,${a}"/>`
+          : `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
         `<path class="pierde x" d="M${c - r},${a - r} l${2 * r},${2 * r} m0,${-2 * r} l${-2 * r},${2 * r}"/>`,
       );
     }
