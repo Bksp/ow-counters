@@ -185,8 +185,6 @@ function duelos(heroe, grupo) {
   const otros = [...listas[grupo === "equipo" ? "enemigos" : "equipo"]];
   const vence = otros.filter((otro) => countersDe(otro).includes(heroe));
   const pierde = otros.filter((otro) => countersDe(heroe).includes(otro));
-  // Gris: los del otro equipo con los que no hay ventaja para nadie
-  const parejo = otros.filter((otro) => !vence.includes(otro) && !pierde.includes(otro));
   const esMio = grupo === "equipo";
   const puntos = (heroes, clase) => `<i class="${clase}"></i>`.repeat(heroes.length);
   const texto = (inicio, heroes) =>
@@ -195,8 +193,7 @@ function duelos(heroe, grupo) {
     clase: tono((vence.length - pierde.length) * (esMio ? 1 : -1)),
     puntos:
       puntos(vence, esMio ? "favor" : "contra") +
-      puntos(pierde, esMio ? "contra" : "favor") +
-      puntos(parejo, "parejo"),
+      puntos(pierde, esMio ? "contra" : "favor"),
     detalle: texto("Counterea a", vence) + texto("Lo counterea", pierde),
   };
 }
@@ -205,6 +202,7 @@ function puestoOcupado(heroe, grupo) {
   const { clase, puntos, detalle } = miRol
     ? { clase: "", puntos: "", detalle: "" }
     : duelos(heroe, grupo);
+  // Sin ningún duelo a favor ni en contra, un punto gris
   const reemplazar = grupo === "equipo" && convieneReemplazar(heroe);
   const consejo = reemplazar ? "Conviene reemplazarlo. " : "";
   const accion =
@@ -213,7 +211,7 @@ function puestoOcupado(heroe, grupo) {
     <button class="puesto ${clase}" data-quitar="${heroe}" title="${consejo}${detalle}${accion}">
       <span class="hexagono">${retrato(heroe)}${reemplazar ? ICONO_REEMPLAZAR : ""}</span>
       <span class="nombre">${heroe}</span>
-      <span class="puntos">${puntos}</span>
+      <span class="puntos">${puntos || '<i class="parejo"></i>'}</span>
     </button>`;
 }
 
