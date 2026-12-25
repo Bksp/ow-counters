@@ -1560,3 +1560,12 @@ footer a:hover {
     stroke-width: 2;
   }
 }
+/* Contra cada enemigo: el enemigo con el nombre debajo, como sus counters. Su retrato es
+   0.3rem más alto; ese margen deja los nombres a la misma altura en las filas de una línea */
+.caja:not(.propia) > .enfrentamiento > .mini {
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 3.7rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+}
