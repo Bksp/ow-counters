@@ -1643,3 +1643,10 @@ footer a:hover {
   top: 10%;
   right: -4px;
 }
+/* Título de Equipo recomendado en forma de \__/: más ancho arriba que abajo */
+.recomendada h2::before {
+  inset: 0 -0.35rem;
+  border-radius: 0;
+  transform: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.45rem) 100%, 0.45rem 100%);
+}
