@@ -681,6 +681,7 @@ button .hexagono {
 #resultado:has(.aviso) {
   flex: 1;
   align-self: stretch;
+  align-content: center;
   align-items: center;
 }
 .aviso {
