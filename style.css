@@ -582,6 +582,8 @@ button .hexagono {
 #resultado {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+  /* Las tarjetas de una fila miden lo mismo, pero no se estiran hasta llenar la pantalla */
+  align-content: start;
   align-items: stretch;
   gap: 1.2rem 1rem;
   margin-bottom: 1.1rem;
@@ -1607,10 +1609,30 @@ footer a:hover {
   padding-top: 0.7rem;
   cursor: default;
 }
-.alineacion.recomendada::before {
-  background: color-mix(in srgb, var(--color) 10%, transparent);
-  border-color: var(--color);
-  box-shadow: 0 0 18px -4px var(--color);
+/* Forma de \__/ con la misma inclinación que los equipos: una mitad hacia cada lado.
+   En celular la inclinación es 0 y queda rectangular. */
+.alineacion.recomendada {
+  filter: drop-shadow(0 0 7px #ff8ae266);
+}
+.alineacion.recomendada::before,
+.alineacion.recomendada::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 1rem) 0 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--color) 10%, #110a18);
+  border: 2px solid var(--color);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  box-shadow: none;
+  transform: skewX(var(--inclinacion));
+}
+.alineacion.recomendada::after {
+  inset: 0 0 0 calc(50% - 1rem);
+  border-right: 2px solid var(--color);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  transform: skewX(calc(var(--inclinacion) * -1));
 }
 .recomendada .hexagono {
   background: var(--marco, #cfc6da);
