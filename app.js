@@ -349,6 +349,14 @@ function trazarCruces() {
       );
     const izquierda = altura("propio");
     const derecha = altura("rival");
+    // Las líneas salen del borde de cada retrato, no del borde de la zona de líneas
+    const borde = {};
+    for (const fila of contenedor.querySelectorAll("[data-cruce]")) {
+      const cuadro = fila.querySelector(".cuadro").getBoundingClientRect();
+      const propio = fila.closest(".propio");
+      borde[`${propio ? "p" : "r"}:${fila.dataset.cruce}`] =
+        (propio ? cuadro.right : cuadro.left) - marco.left;
+    }
     const w = marco.width;
     const lineas = [];
     for (const [propio, ya] of Object.entries(izquierda)) {
@@ -380,7 +388,8 @@ function trazarCruces() {
     repartir("rival", "yb", "ya", "propio");
     // Líneas rectas de punto a punto: verde si tu héroe gana, roja si lo counterean
     const trazos = lineas.map(
-      (l) => `<line class="${l.gana ? "gana" : "pierde"}" x1="0" y1="${l.a}" x2="${w}" y2="${l.b}"/>`,
+      (l) =>
+        `<line class="${l.gana ? "gana" : "pierde"}" x1="${borde[`p:${l.propio}`]}" y1="${l.a}" x2="${borde[`r:${l.rival}`]}" y2="${l.b}"/>`,
     );
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
     svg.innerHTML = trazos.join("");
