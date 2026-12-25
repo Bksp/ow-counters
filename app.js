@@ -340,32 +340,46 @@ function trazarCruces() {
     const izquierda = altura("propio");
     const derecha = altura("rival");
     const w = marco.width;
-    const tramo = Math.min(14, w / 6);
-    const trazos = [];
+    const lineas = [];
     for (const [propio, ya] of Object.entries(izquierda)) {
       for (const [rival, yb] of Object.entries(derecha)) {
-        const gana = countersDe(rival).includes(propio);
-        const pierde = countersDe(propio).includes(rival);
-        if (!gana && !pierde) continue;
-        const corrido = gana && pierde ? 3 : 0;
-        if (gana) {
-          const a = ya - corrido;
-          const b = yb - corrido;
-          trazos.push(
-            `<polyline class="gana" points="0,${a} ${tramo},${a} ${w - tramo},${b} ${w - 9},${b}"/>`,
-            `<polygon class="gana" points="${w},${b} ${w - 10},${b - 5.5} ${w - 10},${b + 5.5}"/>`,
-          );
-        }
-        if (pierde) {
-          const a = ya + corrido;
-          const b = yb + corrido;
-          trazos.push(
-            `<polyline class="pierde" points="${w},${b} ${w - tramo},${b} ${tramo},${a} 13,${a}"/>`,
-            `<path class="pierde x" d="M2,${a - 5} l10,10 M12,${a - 5} l-10,10"/>`,
-          );
-        }
+        if (countersDe(rival).includes(propio)) lineas.push({ gana: true, propio, rival, ya, yb });
+        if (countersDe(propio).includes(rival)) lineas.push({ gana: false, propio, rival, ya, yb });
       }
     }
+    // Varias líneas en un mismo retrato llegan a alturas distintas, ordenadas hacia donde van
+    const repartir = (clave, hacia, punta) => {
+      const grupos = Object.groupBy(lineas, (l) => l[clave]);
+      for (const grupo of Object.values(grupos)) {
+        grupo.sort((x, y) => x[hacia] - y[hacia] || x.gana - y.gana);
+        grupo.forEach((l, k) => (l[punta] = l[hacia === "yb" ? "ya" : "yb"] + (k - (grupo.length - 1) / 2) * 7));
+      }
+    };
+    repartir("propio", "yb", "a");
+    repartir("rival", "ya", "b");
+    const ganas = lineas.filter((l) => l.gana).map((l) => [l.a, l.b]);
+    const pierdes = lineas.filter((l) => !l.gana).map((l) => [l.a, l.b]);
+    // Líneas en ángulo recto. Las verdes salen de tu equipo y doblan en la mitad izquierda;
+    // las rojas salen de los rivales y doblan en la derecha, así el peso queda parejo.
+    // Cada una dobla a una altura distinta para que no se encimen.
+    const doblez = (i, total) => (total > 1 ? i / (total - 1) : 0.5);
+    const trazos = [];
+    ganas.forEach(([a, b], i) => {
+      const x = w * (0.12 + 0.3 * doblez(i, ganas.length));
+      const c = (x + w) / 2;
+      trazos.push(
+        `<polyline class="gana" points="0,${a} ${x},${a} ${x},${b} ${w},${b}"/>`,
+        `<polygon class="gana" points="${c + 7},${b} ${c - 5},${b - 6.5} ${c - 5},${b + 6.5}"/>`,
+      );
+    });
+    pierdes.forEach(([a, b], i) => {
+      const x = w * (0.88 - 0.3 * doblez(i, pierdes.length));
+      const c = x / 2;
+      trazos.push(
+        `<polyline class="pierde" points="${w},${b} ${x},${b} ${x},${a} 0,${a}"/>`,
+        `<path class="pierde x" d="M${c - 5},${a - 5} l10,10 m0,-10 l-10,10"/>`,
+      );
+    });
     svg.setAttribute("viewBox", `0 0 ${w} ${marco.height}`);
     svg.innerHTML = trazos.join("");
   }
