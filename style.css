@@ -669,6 +669,8 @@ button .hexagono {
   /* Las filas se reparten el alto de la tarjeta, hasta un máximo para que una sola fila
      no quede gigante. El título no se estira. */
   #resultado > .caja-rivales > .enfrentamiento {
+    /* Mismo margen a los lados que en Tu equipo, uno por uno */
+    margin-inline: 0;
     flex: 1;
     max-height: 7rem;
   }
