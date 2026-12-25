@@ -659,6 +659,10 @@ button .hexagono {
   .caja.propia {
     align-content: start;
   }
+  /* Con cuatro o cinco rivales, sus filas también llenan la tarjeta */
+  #resultado > .caja-rivales:has(> .enfrentamiento:nth-of-type(4)) > .enfrentamiento {
+    max-height: none;
+  }
   /* Con cuatro o cinco héroes, las filas se reparten todo el alto de la tarjeta */
   .caja.propia:has(> .enfrentamiento:nth-of-type(4)) {
     align-content: stretch;
