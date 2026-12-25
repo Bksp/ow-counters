@@ -618,6 +618,14 @@ function ajustarRol(rol) {
     }
   }
   rol.classList.toggle("cabe", rol.scrollHeight <= rol.clientHeight + 1);
+  centrarPestana(rol.closest(".pagina"));
+}
+
+// La pestaña de estadísticas va a la altura de los puntos: al medio del selector, bajo el equipo
+function centrarPestana(pagina) {
+  const selector = pagina?.querySelector(".selector");
+  if (!selector) return;
+  pagina.style.setProperty("--centro-selector", `${selector.offsetTop + selector.offsetHeight / 2}px`);
 }
 addEventListener("resize", () =>
   document.querySelectorAll(".rol.visible").forEach(ajustarRol),
