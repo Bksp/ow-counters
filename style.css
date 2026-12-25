@@ -171,6 +171,13 @@ body {
   color: var(--foco);
   font-size: 1.3rem;
 }
+/* Con equipo recomendado no hay VS arriba: la tarjeta queda sola al centro */
+.centro:not(:has(#recomendado:empty)) #vista {
+  display: none;
+}
+.centro:not(:has(#recomendado:empty)) {
+  justify-content: center;
+}
 /* Sin equipo recomendado, el VS ocupa todo el centro, a la altura de los hexágonos */
 .centro:has(#recomendado:empty) {
   justify-content: center;
