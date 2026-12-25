@@ -383,14 +383,15 @@ footer {
   line-height: 1.2;
 }
 /* Un punto por cada duelo con el otro equipo */
+/* Del mismo tamaño que los iconos de clase de Equipo recomendado */
 .puntos {
   bottom: calc(100% + 0.35rem);
   display: flex;
-  gap: 0.3rem;
+  gap: 0.25rem;
 }
 .puntos i {
-  width: 0.6rem;
-  height: 0.6rem;
+  width: 0.85rem;
+  height: 0.85rem;
   background: var(--marco);
   border-radius: 50%;
   box-shadow: 0 0 6px var(--marco);
