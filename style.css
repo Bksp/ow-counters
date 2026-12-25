@@ -272,8 +272,18 @@ footer {
 /* Escritorio: los consejos tienen reservado el alto de su caso más largo (cinco filas), así
    agregar un héroe no agranda la página ni cambia el tamaño de todo */
 @media (min-width: 1101px) {
-  #resultado {
+  /* ...y las tarjetas llenan ese alto */
+  body #resultado {
     min-height: 30.3rem;
+    align-content: stretch;
+  }
+  /* Enfrentamientos con un ancho fijo y angosto; las otras dos tarjetas se quedan el resto,
+     en partes iguales */
+  body #resultado:has(> .caja-cruces) {
+    grid-template-columns: minmax(0, 1fr) 22rem minmax(0, 1fr);
+  }
+  body #resultado:has(> .caja-cruces):not(:has(> .propia)) {
+    grid-template-columns: 22rem minmax(0, 1fr);
   }
 }
 .selector {
@@ -641,34 +651,18 @@ button .hexagono {
     display: flex;
     flex-direction: column;
   }
+  /* Las filas se reparten el alto de la tarjeta, hasta un máximo para que una sola fila
+     no quede gigante. El título no se estira. */
   #resultado > .caja-rivales > .enfrentamiento {
     flex: 1;
-    max-height: 5.4rem;
+    max-height: 7rem;
   }
-  /* Si sobra alto, las filas quedan al centro de la tarjeta y el título sigue arriba */
-  #resultado > .caja-rivales > h2 + .enfrentamiento {
-    margin-top: auto;
-  }
-  #resultado > .caja-rivales > .enfrentamiento:last-child {
-    margin-bottom: auto;
-  }
-  #resultado > .caja-rivales {
-    padding-bottom: 1.2rem;
-  }
-  /* El título no se estira: solo las filas se reparten el alto, hasta un máximo */
   .caja.propia {
+    grid-template-rows: max-content;
     align-content: start;
   }
-  /* Con cuatro o cinco rivales, sus filas también llenan la tarjeta */
-  #resultado > .caja-rivales:has(> .enfrentamiento:nth-of-type(4)) > .enfrentamiento {
-    max-height: none;
-  }
-  /* Con cuatro o cinco héroes, las filas se reparten todo el alto de la tarjeta */
   .caja.propia:has(> .enfrentamiento:nth-of-type(4)) {
     align-content: stretch;
-  }
-  .caja.propia {
-    grid-template-rows: auto;
   }
 }
 /* Avisos: siempre en el centro del espacio libre */
