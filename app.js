@@ -617,6 +617,38 @@ selectores.forEach((selector) => {
   });
 });
 
+// Celular: un toque corto y sin mover el dedo hace clic al soltar, sin esperar al navegador.
+// Así no importa si tras deslizar el navegador se queda con el gesto y no manda el clic.
+// El clic propio del navegador se cancela para que no cuente dos veces.
+const TOCABLE = "button, a, [data-ir], [data-quitar], [data-alineacion]";
+let toqueCorto = null;
+document.addEventListener(
+  "touchstart",
+  ({ touches, target }) => {
+    const [toque] = touches;
+    toqueCorto =
+      touches.length === 1
+        ? { x: toque.clientX, y: toque.clientY, hora: Date.now(), target }
+        : null;
+  },
+  { capture: true, passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (evento) => {
+    const inicio = toqueCorto;
+    toqueCorto = null;
+    const [toque] = evento.changedTouches;
+    if (!inicio || !toque || !enCelular.matches || !evento.cancelable) return;
+    const movido = Math.hypot(toque.clientX - inicio.x, toque.clientY - inicio.y);
+    if (movido > 10 || Date.now() - inicio.hora > 700) return;
+    if (!inicio.target.closest?.(TOCABLE) || inicio.target.closest("input, textarea")) return;
+    evento.preventDefault();
+    inicio.target.click();
+  },
+  { capture: true, passive: false },
+);
+
 verEstadisticas.addEventListener("click", () => irAPagina("estadisticas"));
 paginas.addEventListener("click", ({ target }) => {
   const destino = target.closest("[data-ir]")?.dataset.ir;
