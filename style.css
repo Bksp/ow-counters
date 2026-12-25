@@ -1599,6 +1599,8 @@ footer a:hover {
   --lado: 0;
   grid-row: auto;
   margin: 0;
+  /* Corre el contenido bajo el título: queda el mismo espacio sobre la clase y bajo el nombre */
+  padding-top: 0.7rem;
   cursor: default;
 }
 .alineacion.recomendada::before {
