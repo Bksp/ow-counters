@@ -1018,8 +1018,12 @@ footer a:hover {
     scrollbar-width: thin;
     scrollbar-color: var(--modo) transparent;
   }
+  /* Estadísticas se desliza igual, pero sin barra de scroll */
   [data-pagina="estadisticas"] {
-    scrollbar-color: var(--destacado) transparent;
+    scrollbar-width: none;
+  }
+  [data-pagina="estadisticas"]::-webkit-scrollbar {
+    display: none;
   }
   .alineacion {
     flex-shrink: 0;
