@@ -611,6 +611,16 @@ button .hexagono {
     flex: 1;
     max-height: 5.4rem;
   }
+  /* Si sobra alto, las filas quedan al centro de la tarjeta y el título sigue arriba */
+  #resultado > .caja:not(.propia, .caja-cruces) > h2 + .enfrentamiento {
+    margin-top: auto;
+  }
+  #resultado > .caja:not(.propia, .caja-cruces) > .enfrentamiento:last-child {
+    margin-bottom: auto;
+  }
+  #resultado > .caja:not(.propia, .caja-cruces) {
+    padding-bottom: 1.2rem;
+  }
   /* El título no se estira: solo las filas se reparten el alto, hasta un máximo */
   .caja.propia {
     grid-auto-rows: minmax(auto, 5.4rem);
