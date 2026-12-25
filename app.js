@@ -621,8 +621,9 @@ function ajustarRol(rol) {
   alinearAlMedio(rol);
 }
 
-// En celular los héroes y los puntos quedan a media altura de la página, como la pestaña
-// de estadísticas, siempre que quepan; si no, lo más cerca posible.
+// En celular los puntos quedan a media altura de la página, como la pestaña de estadísticas,
+// y los héroes se centran ahí siempre que quepan; si no, lo más cerca posible.
+// Se mide sin la animación de entrada del rol, que lo corre mientras dura.
 function alinearAlMedio(rol) {
   const filas = rol.querySelectorAll(".fila");
   const primera = filas[0];
@@ -630,16 +631,19 @@ function alinearAlMedio(rol) {
   const selector = rol.closest(".selector");
   primera.style.marginTop = "";
   selector.style.removeProperty("--centro-puntos");
-  if (!enCelular.matches || !rol.classList.contains("cabe")) return;
+  if (!enCelular.matches) return;
   const pagina = rol.closest(".pagina").getBoundingClientRect();
-  const arriba = primera.getBoundingClientRect().top;
-  const abajo = ultima.getBoundingClientRect().bottom;
+  const arribaSelector = selector.getBoundingClientRect().top;
+  const medio = (pagina.top + pagina.bottom) / 2;
+  selector.style.setProperty("--centro-puntos", `${medio - arribaSelector}px`);
+  if (!rol.classList.contains("cabe")) return;
+  const caja = rol.getBoundingClientRect();
+  const corrido = caja.top - (arribaSelector + rol.offsetTop);
+  const arriba = primera.getBoundingClientRect().top - corrido;
+  const abajo = ultima.getBoundingClientRect().bottom - corrido;
   const libre = parseFloat(getComputedStyle(primera).marginTop);
-  const corrimiento = (pagina.top + pagina.bottom) / 2 - (arriba + abajo) / 2;
-  const margen = Math.min(Math.max(libre + corrimiento, 0), 2 * libre);
+  const margen = Math.min(Math.max(libre + medio - (arriba + abajo) / 2, 0), 2 * libre);
   primera.style.marginTop = `${margen}px`;
-  const centro = (arriba + abajo) / 2 + margen - libre - selector.getBoundingClientRect().top;
-  selector.style.setProperty("--centro-puntos", `${centro}px`);
 }
 addEventListener("resize", () =>
   document.querySelectorAll(".rol.visible").forEach(ajustarRol),
